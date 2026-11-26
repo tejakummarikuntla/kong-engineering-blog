@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt.astro';
 import PostList from '../components/PostList.astro';
 import { getPosts } from '../lib/content';
 
@@ -8,17 +9,21 @@ const posts = await getPosts();
 
 <Base>
   <section class="wrap intro">
-    <p class="label">Kong Engineering</p>
-    <h1>How Kong is built,<br /> by the people who build it.</h1>
-    <p class="lede">
-      Debugging stories, design decisions, benchmarks and incident reports from Kong's engineers. Written for engineers.
-      No product pitches.
-    </p>
-    <ul class="links">
-      <li><a href="/rss.xml">Subscribe with RSS</a></li>
-      <li><a href="/authors/">Authors</a></li>
-      <li><a href="/about/">Ground rules</a></li>
-    </ul>
+    <div>
+      <h1>How Kong is built,<br /> by the people who build it.</h1>
+      <p class="lede">
+        Debugging stories, design decisions, benchmarks and incident reports from Kong's engineers. Written for
+        engineers. No product pitches.
+      </p>
+      <ul class="links">
+        <li><a href="/rss.xml">Subscribe with RSS</a></li>
+        <li><a href="/authors/">Authors</a></li>
+        <li><a href="/about/">Ground rules</a></li>
+      </ul>
+    </div>
+    <div class="intro-art">
+      <HeroArt />
+    </div>
   </section>
 
   <section class="wrap index" aria-label="Posts">

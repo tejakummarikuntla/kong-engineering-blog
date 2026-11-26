@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Avatar from '../components/Avatar.astro';
 import Toc from '../components/Toc.astro';
-import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, hostOf, type Post } from '../lib/content';
+import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, type Post } from '../lib/content';
 import { SITE } from '../site';
 
 export async function getStaticPaths() {
@@ -49,7 +49,6 @@ const jsonLd = {
     url: new URL(`/authors/${a.id}/`, Astro.site).href,
   })),
   publisher: { '@type': 'Organization', name: 'Kong Inc.', url: SITE.links.kong },
-  ...(post.data.origin && { isBasedOn: post.data.origin.url }),
 };
 ---
 
@@ -96,7 +95,7 @@ const jsonLd = {
             }
           </span>
         </div>
-        <dl class="spec">
+        <dl class="spec tick">
           <div>
             <dt class="label">Published</dt>
             <dd><time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time></dd>
@@ -115,16 +114,6 @@ const jsonLd = {
             <dt class="label">Reading time</dt>
             <dd>{minutes} min</dd>
           </div>
-          {
-            post.data.origin && (
-              <div>
-                <dt class="label">First published on</dt>
-                <dd>
-                  <a href={post.data.origin.url}>{hostOf(post.data.origin.url)}</a>
-                </dd>
-              </div>
-            )
-          }
         </dl>
       </header>
 
@@ -150,7 +139,7 @@ const jsonLd = {
         <Content />
       </div>
 
-      <footer class="post-end">
+      <footer class="post-end tick">
         <h2 class="label">Written by</h2>
         <ul class="author-cards">
           {
@@ -167,7 +156,6 @@ const jsonLd = {
         </ul>
         <ul class="post-links">
           <li><a href={markdownUrl}>Read as Markdown</a></li>
-          {post.data.origin && <li><a href={post.data.origin.url}>Original on {hostOf(post.data.origin.url)}</a></li>}
           {SITE.editBaseUrl && <li><a href={`${SITE.editBaseUrl}src/content/posts/${post.id}/index.md`}>Suggest an edit</a></li>}
           <li><a href="/rss.xml">Subscribe with RSS</a></li>
         </ul>

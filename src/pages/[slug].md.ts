@@ -35,7 +35,6 @@ export const GET: APIRoute = async ({ props, site }) => {
     `published: ${isoDate(post.data.date)}`,
     ...(post.data.updated ? [`updated: ${isoDate(post.data.updated)}`] : []),
     `url: ${new URL(`/${post.id}/`, site)}`,
-    ...(post.data.origin ? [`first_published: ${post.data.origin.url}`] : []),
     '---',
   ].join('\n');
 

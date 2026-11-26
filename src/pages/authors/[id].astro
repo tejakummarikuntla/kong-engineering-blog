@@ -23,28 +23,28 @@ const { author, posts } = Astro.props;
 const { name, title, bio, links } = author.data;
 ---
 
-<Base title={name} description={`Posts by ${name}${title ? `, ${title} at Kong` : ''}.`}>
+<Base title={name} description={bio ?? `Posts by ${name}${title ? `, ${title} at Kong` : ''}.`}>
   <section class="wrap page-head">
     <div class="author-head">
-      <Avatar author={author} size={88} loading="eager" />
-      <div>
+      <Avatar author={author} size={96} loading="eager" />
+      <div class="author-intro">
         <p class="label">Author</p>
         <h1>{name}</h1>
-        {title && <p class="role">{title}, Kong</p>}
+        {title && <p class="role">{title} at Kong</p>}
+        {bio && <p class="bio">{bio}</p>}
+        {
+          links.length > 0 && (
+            <ul class="author-links">
+              {links.map((link) => (
+                <li>
+                  <a href={link.url}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </div>
     </div>
-    {bio && <p>{bio}</p>}
-    {
-      links.length > 0 && (
-        <ul class="post-links">
-          {links.map((link) => (
-            <li>
-              <a href={link.url}>{link.label}</a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
   </section>
   <section class="wrap index" aria-label={`Posts by ${name}`}>
     <h2 class="year tick">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</h2>

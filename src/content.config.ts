@@ -22,7 +22,7 @@ const posts = defineCollection({
     toc: z.boolean().default(true),
     // Shown above the post, for example to explain what changed when a post was moved here.
     editorNote: z.string().optional(),
-    // Set for posts moved from another site; the post links back to the original.
+    // For posts moved from another site: the old address, for setting up its redirect.
     origin: z.object({ url: z.url() }).optional(),
   }),
 });

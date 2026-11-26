@@ -92,14 +92,30 @@ This is the Kong brand in a quieter register.
 - Navy Green type;
 - lime only as a highlighter, for text selection, link hover and the active table-of-contents entry.
 
-Dark mode uses the brand's Navy Green background.
+Dark mode uses the brand's Navy Green background. On light pages the lockup is black. The brand guide asks for grey on white, so check this one with Brand before launch.
+
+The home page has a line drawing, `src/components/HeroArt.astro`:
+
+- the Kong emblem in outline;
+- a gear train turning behind it;
+- a spanner rocking on a nut;
+- requests that go into the gateway hollow and come out lime.
+
+The gears mesh for real: each gear's phase and speed come from the tooth counts. The drawing is built from the logo's own path data, draws itself in once, then moves slowly. It holds still for readers who prefer reduced motion, and it's hidden on narrow screens.
 
 The design is for reading code:
 
-- **Text:** prose is limited to about 70 characters a line.
+- **Text:** prose is limited to about 80 characters a line.
 - **Code:** blocks may run wider than the text and go edge to edge on phones. Long lines scroll instead of wrapping. Every block has a copy button and a language label.
 
 All colour tokens are in `src/styles/global.css`, and the code-block surfaces are in `astro.config.mjs`.
+
+## Versions
+
+- **v1** is the tag on `main`: the first prototype, with the minimal theme.
+- **v2** is the branch `v2`. It adds the home page drawing, the black lockup, a wider reading column and author bios, and simplifies the footer.
+
+To see v1 again, run `git checkout v1 && npm run dev`. `snapshots/v1/` holds a static build of v1. It isn't in git; serve that folder to compare the two side by side.
 
 ## Deploy
 
@@ -111,6 +127,7 @@ Use Netlify, as developer.konghq.com does. `netlify.toml` holds the build comman
 src/content/posts/<slug>/index.md   posts, with their images beside them
 src/content/authors/<id>.yaml       authors, with their headshots beside them
 src/pages/                          home, [slug], authors, tags, about, rss.xml, llms.txt, og images
+src/components/HeroArt.astro        the home page drawing
 src/styles/global.css               design tokens and styles
 scripts/import-konghq.mjs           moves a post from konghq.com
 scripts/new-post.mjs                starts a draft

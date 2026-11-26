@@ -1,0 +1,275 @@
+---
+// The home page drawing: the Kong emblem in outline, a gear train turning behind it, a spanner
+// on a nut, and requests flowing through the gateway (hollow going in, lime coming out).
+// Everything is stroked rather than filled, moves slowly, and holds still for readers who
+// prefer reduced motion.
+import logo from '../assets/kong-logo.svg?raw';
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const deg = (rad: number) => r2((rad * 180) / Math.PI);
+const mod1 = (n: number) => ((n % 1) + 1) % 1;
+
+// The emblem is the first two paths of the official lockup. They use straight-line commands
+// only, so multiplying every number scales the shape.
+const EMBLEM = { x: 150, y: 142, scale: 4.8 };
+const emblem = [...logo.matchAll(/<path[^>]*\sd="([^"]*)"/g)]
+  .slice(0, 2)
+  .map(([, d]) => d.replace(/-?(?:\d+\.?\d*|\.\d+)/g, (n) => String(r2(Number(n) * EMBLEM.scale))));
+
+const circle = (cx: number, cy: number, r: number) =>
+  `M ${r2(cx + r)} ${r2(cy)} A ${r2(r)} ${r2(r)} 0 1 0 ${r2(cx - r)} ${r2(cy)} A ${r2(r)} ${r2(r)} 0 1 0 ${r2(cx + r)} ${r2(cy)} Z`;
+
+const hexagon = (r: number, cx = 0, cy = 0) =>
+  `M ${Array.from({ length: 6 }, (_, i) => `${r2(cx + r * Math.cos((i * Math.PI) / 3))} ${r2(cy + r * Math.sin((i * Math.PI) / 3))}`).join(' L ')} Z`;
+
+/** A spur gear centred on 0,0 with tooth 0 on the +x axis: rim, hub and lightening holes. */
+function gear(teeth: number, holes: number, module = 5.5) {
+  const pitch = (module * teeth) / 2;
+  const tip = pitch + module;
+  const root = pitch - 1.25 * module;
+  const step = (2 * Math.PI) / teeth;
+  const at = (r: number, a: number) => `${r2(r * Math.cos(a))} ${r2(r * Math.sin(a))}`;
+  let d = `M ${at(root, -step * 0.27)}`;
+  for (let i = 0; i < teeth; i++) {
+    const c = i * step;
+    d += ` L ${at(tip, c - step * 0.13)} A ${r2(tip)} ${r2(tip)} 0 0 1 ${at(tip, c + step * 0.13)}`;
+    d += ` L ${at(root, c + step * 0.27)} A ${r2(root)} ${r2(root)} 0 0 1 ${at(root, c + step * 0.73)}`;
+  }
+  const hub = pitch * 0.2;
+  d += ` Z ${circle(0, 0, hub)}`;
+  for (let k = 0; k < holes; k++) {
+    const a = ((k + 0.5) / holes) * 2 * Math.PI;
+    const ring = (root + hub) / 2;
+    d += ` ${circle(ring * Math.cos(a), ring * Math.sin(a), (root - hub) * 0.26)}`;
+  }
+  return { d, teeth, module, pitch, tip, step };
+}
+
+// A three-gear train. Each driven gear sits at pitch distance from its driver, and its phase
+// puts a gap where the driver has a tooth, so the teeth keep meshing as they turn.
+type Placed = ReturnType<typeof gear> & { x: number; y: number; phase: number; period: number; reverse: boolean };
+function drive(from: Placed, next: ReturnType<typeof gear>, angle: number): Placed {
+  const a = (angle * Math.PI) / 180;
+  const ahead = mod1((from.phase - a) / from.step); // driver's nearest tooth, in pitches past the contact
+  return {
+    ...next,
+    x: from.x + (from.pitch + next.pitch) * Math.cos(a),
+    y: from.y + (from.pitch + next.pitch) * Math.sin(a),
+    phase: a + Math.PI - (ahead + 0.5) * next.step,
+    period: (from.period * next.teeth) / from.teeth,
+    reverse: !from.reverse,
+  };
+}
+// The big gear turns behind the gorilla's head; the train runs down its back.
+const big: Placed = { ...gear(22, 5), x: 352, y: 128, phase: (18 * Math.PI) / 180, period: 96, reverse: false };
+const mid = drive(big, gear(12, 3), 18);
+const small = drive(mid, gear(8, 0), 96);
+const gears = [big, mid, small];
+
+const NUT = { x: 190, y: 356 };
+const FLOW_Y = 284;
+const leaderFrom = { x: big.x + big.tip * Math.cos(-1.05), y: big.y + big.tip * Math.sin(-1.05) };
+// The emblem is 40 units tall in the official SVG; the dimension line on its left says so.
+const DIM = { x: EMBLEM.x - 30, top: EMBLEM.y, bottom: EMBLEM.y + 40 * EMBLEM.scale };
+---
+
+<svg class="hero-art" viewBox="0 0 520 420" aria-hidden="true" focusable="false">
+  <!-- Requests flow left to right through the gateway -->
+  <path class="flow faint fade" style="--delay: 1.8s" d={`M 0 ${FLOW_Y} H 520`}></path>
+  {
+    [3.2, 7.2, 11.2].map((delay) => (
+      <rect class="packet" x="-22" y={FLOW_Y - 4} width="8" height="8" style={`--delay: ${delay}s`}></rect>
+    ))
+  }
+
+  <!-- Gear train -->
+  {
+    gears.map((g, i) => (
+      <g transform={`translate(${r2(g.x)} ${r2(g.y)})`}>
+        <g class:list={['turn', { reverse: g.reverse }]} style={`--period: ${r2(g.period)}s`}>
+          <path class="line solid draw" pathLength="1" transform={`rotate(${deg(g.phase)})`} d={g.d} style={`--delay: ${0.5 + i * 0.25}s`}></path>
+        </g>
+      </g>
+    ))
+  }
+
+  <!-- The emblem, drawn over the gears and the flow line -->
+  <g transform={`translate(${EMBLEM.x} ${EMBLEM.y})`}>
+    {emblem.map((d) => <path class="line solid draw" pathLength="1" d={d} style="--delay: 0s"></path>)}
+  </g>
+
+  <!-- A spanner on a nut -->
+  <g transform={`translate(${NUT.x} ${NUT.y})`}>
+    <g class="rock">
+      <g transform="rotate(-14)">
+        <path class="line solid draw" pathLength="1" d="M -28 -6.5 H -148 A 6.5 6.5 0 0 0 -148 6.5 H -28 Z" style="--delay: 0.9s"></path>
+        <path class="line solid draw" pathLength="1" d="M 0.5 -12.5 L -15 -12.5 L -15 12.5 L 0.5 12.5 A 24 24 0 1 1 0.5 -12.5 Z" style="--delay: 0.9s"></path>
+        <path class="line solid draw" pathLength="1" d={`${circle(-160, 0, 13)} ${hexagon(7, -160)}`} style="--delay: 1s"></path>
+      </g>
+    </g>
+    <path class="line solid draw" pathLength="1" d={`${hexagon(14)} ${circle(0, 0, 5.5)}`} style="--delay: 1.1s"></path>
+  </g>
+
+  <!-- Construction lines, over the parts as on a drawing: centre lines and pitch circles -->
+  <g class="faint fade" style="--delay: 1.4s">
+    <path class="centre" d={`M ${r2(big.x - 88)} ${big.y} H ${r2(big.x + 88)} M ${big.x} ${r2(big.y - 88)} V ${r2(big.y + 88)}`}></path>
+    {gears.map((g) => <circle class="pitch" cx={r2(g.x)} cy={r2(g.y)} r={g.pitch}></circle>)}
+  </g>
+
+  <!-- Annotations: the emblem's height, a leader on the big gear and a drawing title block -->
+  <g class="fade" style="--delay: 2.2s">
+    <path
+      class="faint"
+      d={`M ${DIM.x - 6} ${DIM.top} H ${EMBLEM.x - 6} M ${DIM.x - 6} ${DIM.bottom} H ${EMBLEM.x - 6} M ${DIM.x} ${DIM.top} V ${DIM.bottom} M ${DIM.x - 3} ${DIM.top + 7} L ${DIM.x} ${DIM.top} L ${DIM.x + 3} ${DIM.top + 7} M ${DIM.x - 3} ${DIM.bottom - 7} L ${DIM.x} ${DIM.bottom} L ${DIM.x + 3} ${DIM.bottom - 7}`}
+    ></path>
+    <text class="note" transform={`translate(${DIM.x - 6} ${(DIM.top + DIM.bottom) / 2}) rotate(-90)`} text-anchor="middle">40.00</text>
+    <path class="faint" d={`M ${r2(leaderFrom.x)} ${r2(leaderFrom.y)} L ${r2(big.x + 70)} ${r2(big.y - 96)} H ${r2(big.x + 128)}`}></path>
+    <text class="note" x={r2(big.x + 74)} y={r2(big.y - 101)}>z{big.teeth} · m{big.module}</text>
+    <g transform="translate(372 366)">
+      <path class="faint" d="M 0 0 H 140 V 46 H 0 Z M 0 23 H 140 M 58 0 V 46"></path>
+      <text class="note" x="7" y="15">FIG. 1</text>
+      <text class="note" x="65" y="15">THE GATEWAY</text>
+      <text class="note" x="7" y="38">1 : 1</text>
+      <text class="note" x="65" y="38">DWG KE-001</text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .hero-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--art-line);
+    stroke-width: 1.35;
+    stroke-linejoin: round;
+  }
+  /* Solid shapes hide whatever is drawn behind them, so overlaps read as layers. */
+  .solid {
+    fill: var(--bg);
+  }
+  .faint {
+    fill: none;
+    stroke: var(--art-faint);
+    stroke-width: 1;
+  }
+  .centre {
+    stroke-dasharray: 14 4 2 4;
+  }
+  .pitch {
+    fill: none;
+    stroke: var(--art-faint);
+    stroke-dasharray: 3 4;
+  }
+  .flow {
+    stroke-dasharray: 2 6;
+  }
+  .note {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Outlines draw themselves in once, then the machine runs. */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ke-draw 2.8s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) forwards;
+  }
+  .fade {
+    opacity: 0;
+    animation: ke-fade 1.6s ease var(--delay, 1.6s) forwards;
+  }
+  .turn {
+    animation: ke-turn var(--period) linear infinite;
+  }
+  .turn.reverse {
+    animation-direction: reverse;
+  }
+  .rock {
+    animation: ke-rock 7s ease-in-out infinite alternate;
+  }
+  .packet {
+    fill: transparent;
+    stroke: var(--art-line);
+    stroke-width: 1.2;
+    opacity: 0;
+    animation: ke-travel 12s linear var(--delay) infinite;
+  }
+
+  @keyframes ke-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ke-fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes ke-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes ke-rock {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(5deg);
+    }
+  }
+  /* Hollow going in, lime coming out: the colour changes while the packet is behind the emblem. */
+  @keyframes ke-travel {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    5% {
+      opacity: 1;
+    }
+    46% {
+      fill: transparent;
+      stroke: var(--art-line);
+    }
+    54% {
+      fill: var(--lime);
+      stroke: var(--navy);
+    }
+    95% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(560px);
+      opacity: 0;
+      fill: var(--lime);
+      stroke: var(--navy);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .draw,
+    .fade,
+    .turn,
+    .rock,
+    .packet {
+      animation: none;
+    }
+    .draw {
+      stroke-dashoffset: 0;
+    }
+    .fade {
+      opacity: 1;
+    }
+    .packet {
+      display: none;
+    }
+  }
+</style>
