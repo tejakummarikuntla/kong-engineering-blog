@@ -1,5 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# No job title: Kong's CMS has none, and Datong's GitHub profile now lists another company.
 name: "Datong Sun"
 avatar: ./datong-sun.png
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+bio: "Datong worked on Kong Gateway and wrote atc-router, the Rust rule-matching engine behind its router. Datong has also contributed stream-module features to OpenResty, and spoke about them at OpenResty Con 2017."
+links:
+  - { label: GitHub, url: "https://github.com/dndx" }

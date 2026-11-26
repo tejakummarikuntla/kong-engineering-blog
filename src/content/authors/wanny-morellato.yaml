@@ -1,6 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
 name: "Wanny Morellato"
 title: "VP, Security"
 avatar: ./wanny-morellato.jpg
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+bio: "Wanny co-wrote Kong's guide to securing self-hosted llm-d and vLLM deployments with Kong AI Gateway, and the write-up of the unauthorized Kong Ingress Controller 3.4.0 build."
+links:
+  - { label: GitHub, url: "https://github.com/mrwanny" }

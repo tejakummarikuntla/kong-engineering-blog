@@ -1,4 +1,8 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# Guanlan's GitHub profile describes the Kong role as previous, so the role shows as "Formerly".
 name: "Guanlan Dai"
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+title: "Director of Engineering"
+former: true
+bio: "Guanlan was the founding engineering manager for Kong Gateway and spoke in the Kong Summit 2019 keynote. Before Kong, Guanlan was a tech lead on Cloudflare's Edge team."
+links:
+  - { label: GitHub, url: "https://github.com/guanlan" }

@@ -34,6 +34,8 @@ const authors = defineCollection({
     z.object({
       name: z.string(),
       title: z.string().optional(),
+      // Set when the author no longer works at Kong; the role then reads "Formerly ...".
+      former: z.boolean().default(false),
       bio: z.string().optional(),
       avatar: image().optional(),
       links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),

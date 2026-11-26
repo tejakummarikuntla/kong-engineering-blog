@@ -1,6 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
 name: "Andrew Jessup"
 title: "Principal Product Manager, Agentic Identity"
 avatar: ./andrew-jessup.jpg
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+bio: "Andrew co-founded Scytale, led the first draft of the SPIRE design document and served on the SPIFFE Steering Committee from 2021 to 2023. At Kong, Andrew works on identity for AI agents."
+links:
+  - { label: GitHub, url: "https://github.com/ajessup" }

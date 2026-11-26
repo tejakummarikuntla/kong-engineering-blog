@@ -1,6 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
 name: "Saju Pillai"
 title: "SVP of Engineering"
 avatar: ./saju-pillai.png
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+bio: "Before joining Kong, Saju ran R&D and infrastructure operations at Concur as CTO and SVP of Engineering. Earlier, Saju was a principal engineer at Oracle, working on HTTP servers."
+links:
+  - { label: GitHub, url: "https://github.com/saju" }

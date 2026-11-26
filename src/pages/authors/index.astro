@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
-import { getPosts } from '../../lib/content';
+import { getPosts, roleOf } from '../../lib/content';
 
 const posts = await getPosts();
 const count = (id: string) => posts.filter((p) => p.data.authors.some((ref) => ref.id === id)).length;
@@ -26,7 +26,7 @@ const authors = (await getCollection('authors'))
             <div>
               <a href={`/authors/${author.id}/`}>{author.data.name}</a>
               <p>
-                {author.data.title && <>{author.data.title} · </>}
+                {roleOf(author) && <>{roleOf(author)} · </>}
                 {count(author.id)} {count(author.id) === 1 ? 'post' : 'posts'}
               </p>
             </div>

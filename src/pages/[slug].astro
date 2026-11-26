@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Avatar from '../components/Avatar.astro';
 import Toc from '../components/Toc.astro';
-import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, type Post } from '../lib/content';
+import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, roleOf, type Post } from '../lib/content';
 import { SITE } from '../site';
 
 export async function getStaticPaths() {
@@ -45,7 +45,7 @@ const jsonLd = {
   author: authors.map((a) => ({
     '@type': 'Person',
     name: a.data.name,
-    ...(a.data.title && { jobTitle: a.data.title }),
+    ...(a.data.title && !a.data.former && { jobTitle: a.data.title }),
     url: new URL(`/authors/${a.id}/`, Astro.site).href,
   })),
   publisher: { '@type': 'Organization', name: 'Kong Inc.', url: SITE.links.kong },
@@ -148,7 +148,7 @@ const jsonLd = {
                 <Avatar author={author} size={44} />
                 <div>
                   <a href={`/authors/${author.id}/`}>{author.data.name}</a>
-                  {author.data.title && <p>{author.data.title}</p>}
+                  {roleOf(author) && <p>{roleOf(author)}</p>}
                 </div>
               </li>
             ))

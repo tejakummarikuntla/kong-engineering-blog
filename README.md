@@ -38,7 +38,7 @@ This creates `src/content/posts/<slug>/index.md` as a draft. The folder name bec
 
 Code blocks use [Expressive Code](https://expressive-code.com). Add a file name with ` ```lua title="kong/init.lua" `, line numbers with ` ```lua showLineNumbers `, and a diff with ` ```diff lang="lua" `.
 
-Each author has a YAML file in `src/content/authors/` with `name` and optional `title`, `bio`, `links` and `avatar` (an image file next to it).
+Each author has a YAML file in `src/content/authors/` with `name` and optional `title`, `bio`, `links` and `avatar` (an image file next to it). Set `former: true` for someone who has left Kong, and their role reads "Formerly …". The current bios were drafted from public sources: Kong pages, GitHub and conference sites. Ask each author to confirm theirs before launch.
 
 ## Move a post from konghq.com
 

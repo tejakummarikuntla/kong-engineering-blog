@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts, type Author, type Post } from '../../lib/content';
+import { getPosts, roleOf, type Author, type Post } from '../../lib/content';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -20,17 +20,18 @@ interface Props {
 }
 
 const { author, posts } = Astro.props;
-const { name, title, bio, links } = author.data;
+const { name, bio, links } = author.data;
+const role = roleOf(author);
 ---
 
-<Base title={name} description={bio ?? `Posts by ${name}${title ? `, ${title} at Kong` : ''}.`}>
+<Base title={name} description={bio ?? `Posts by ${name}${role ? `, ${role} at Kong` : ''}.`}>
   <section class="wrap page-head">
     <div class="author-head">
       <Avatar author={author} size={96} loading="eager" />
       <div class="author-intro">
         <p class="label">Author</p>
         <h1>{name}</h1>
-        {title && <p class="role">{title} at Kong</p>}
+        {role && <p class="role">{role} at Kong</p>}
         {bio && <p class="bio">{bio}</p>}
         {
           links.length > 0 && (

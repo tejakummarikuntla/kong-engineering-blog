@@ -1,4 +1,6 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# No job title: Kong's CMS has none, and the latest public Kong activity found is from April 2024.
 name: "Zhongwei Yao"
-# bio: One or two sentences, written by the author.
-# links:
-#   - { label: GitHub, url: "https://github.com/..." }
+bio: "Zhongwei worked on Kong Gateway, tracking down two ARM64 code-generation bugs in LuaJIT's JIT compiler and sending fixes upstream. Earlier work includes AArch64 support in Oracle's GraalVM compiler."
+links:
+  - { label: GitHub, url: "https://github.com/zhongweiy" }

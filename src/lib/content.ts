@@ -13,6 +13,13 @@ export async function getPostAuthors(post: Post): Promise<Author[]> {
   return getEntries(post.data.authors);
 }
 
+/** "SVP of Engineering", or "Formerly Director of Engineering" for someone who has left Kong. */
+export function roleOf(author: Author): string | undefined {
+  const { title, former } = author.data;
+  if (!title) return undefined;
+  return former ? `Formerly ${title}` : title;
+}
+
 /** Minutes to read, counting prose at 230 words a minute and code at a quarter of that. */
 export function readingMinutes(markdown = ''): number {
   const code = [...markdown.matchAll(/```[\s\S]*?```/g)].map((m) => m[0]).join('\n');
