@@ -134,10 +134,11 @@ All colour tokens are in `src/styles/global.css`, and the code-block surfaces ar
 
 ## Versions
 
-- **v1** is the tag on `main`: the first prototype, with the minimal theme.
-- **v2** is the branch `v2`. It adds the home page drawing, the black lockup, a wider reading column and author bios, and simplifies the footer.
+- **v1** is a tag: the first prototype, with the minimal theme.
+- **v2** is a tag. It adds the home page drawing, the black lockup, a wider reading column and author bios, and simplifies the footer.
+- `main` is v2 plus the publishing setup.
 
-To see v1 again, run `git checkout v1 && npm run dev`. `snapshots/v1/` holds a static build of v1. It isn't in git; serve that folder to compare the two side by side.
+To see a version again, run `git checkout v1 && npm run dev`, then `git checkout main` to come back. `snapshots/v1/` holds a static build of v1. It isn't in git; serve that folder to compare the two side by side.
 
 ## Deploy
 
