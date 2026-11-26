@@ -31,7 +31,7 @@ for (const file of files) {
     html = html
       .replace(/\s(href|src)="(\/(?!\/)[^"]*)"/g, (_, attr, url) => ` ${attr}="${relative(url, file)}"`)
       .replace(/\ssrcset="([^"]*)"/g, (_, set) =>
-        ` srcset="${set.replace(/(^|,\s*)(\/(?!\/)[^\s,]+)/g, (m, sep, url) => sep + relative(url, file))}"`,
+        ` srcset="${set.replace(/(^|,\s*)(\/(?!\/)[^\s,]+)/g, (_, sep, url) => sep + relative(url, file))}"`,
       );
     await writeFile(file, html);
     changed++;

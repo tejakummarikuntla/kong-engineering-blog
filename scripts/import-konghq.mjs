@@ -238,7 +238,8 @@ function cmsBlock(b) {
       return (b.columns ?? []).flatMap((c) => (c.blocks ?? []).map(cmsBlock)).filter(Boolean).join('\n\n');
     case 'markdown':
       return (b.markdown?.content ?? '')
-        .replace(/ /g, ' ')
+        .replace(/\r\n?/g, '\n') // some CMS posts are stored with CRLF
+        .replace(/\u00a0/g, ' ')
         .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)([^)]*)\)/g, (_, alt, url) => image(url, alt))
         .replace(/<img[^>]*src="(https?:\/\/[^"]+)"[^>]*?(?:alt="([^"]*)")?[^>]*>/g, (_, url, alt) => image(url, alt))
         .trim();
@@ -275,7 +276,7 @@ if (page.intro?.content?.content) parts.push(richText(page.intro.content.content
 for (const section of page.sections) {
   for (const b of section.blocks ?? []) parts.push(cmsBlock(b));
 }
-const body = `${parts.filter(Boolean).join('\n\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
+const body = `${parts.filter(Boolean).join('\n\n').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 
 // ---------------------------------------------------------------- authors
 

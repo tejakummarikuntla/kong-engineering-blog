@@ -11,6 +11,12 @@ The person handing you the draft is usually its author or the editor. The words 
 
 ## 1. Get the draft as Markdown
 
+Start on a fresh branch, so nothing lands on `main` by accident:
+
+```bash
+git switch main && git pull --ff-only && git switch -c post/<short-name>
+```
+
 Read `references/sources.md` for the details of your input type. In short:
 
 | Input | What to do |
@@ -43,7 +49,8 @@ Read `references/style.md` and go through the post section by section:
 3. **Code.**
    - Every block needs a language. Use `text` for output and logs.
    - Copyable commands have no `$` prompts.
-   - Use `title="path/to/file"` for files and `diff lang="..."` for changes.
+   - Use `title="path/to/file"` for files.
+   - For a change, use ```` ```diff lang="lua" ```` when the block holds only `+`, `-` and context lines. For a full git patch with `diff --git`, `---`/`+++` or `@@` headers, use plain ```` ```diff ````: Expressive Code drops the change markers from `lang=` blocks when it sees patch headers.
    - Transcribe screenshots of code or terminals into code blocks when they're legible.
 4. **Images.** Open each one and write alt text that says what it shows. Stock or decorative images that add nothing can go; ask first.
 5. **Wording against the charter.**
@@ -67,21 +74,19 @@ Then look at the post. Run `npm run dev` and open `http://localhost:4321/<slug>/
 
 ## 5. Open the pull request
 
-Ask before pushing, unless the person already asked you to open the PR. Then:
+Ask before pushing, unless the person already asked you to open the PR. Then, from the branch you started in step 1:
 
 ```bash
-git switch main && git pull --ff-only
-git switch -c post/<slug>
-git add src/content/posts/<slug> src/content/authors
+git add src/content/posts/<slug> src/content/authors/<new-author-id>.*   # only authors this post added
 git commit -m "Add post: <title>"
-git push -u origin post/<slug>
+git push -u origin HEAD
 gh pr create --title "Post: <title>" --body-file <filled-template.md>
 ```
 
 Build the body from `.github/pull_request_template.md`:
 
 - Fill in the title, the authors and the technical reviewer. Ask for the reviewer, or leave it blank.
-- Tick only the checklist items you actually verified.
+- Tick only the checklist items you actually verified. An item that doesn't apply gets ticked with a reason, for example "(n/a: no benchmarks)".
 - Add a **Changes made** section listing your edits.
 - Add a **Needs a decision** section with everything you flagged.
 

@@ -1,0 +1,9 @@
+# Keep Markdown and code in LF on every platform; Kong's CMS exports some posts with CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.woff2 binary

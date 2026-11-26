@@ -26,7 +26,7 @@ if (!existsSync(file)) {
   process.exit(2);
 }
 
-const text = readFileSync(file, 'utf8');
+const text = readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
 const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
 const offset = fm ? fm[0].split('\n').length - 1 : 0;
 const lines = text.slice(fm?.[0].length ?? 0).split('\n');
@@ -44,6 +44,7 @@ if (!authors.length || authors.includes('your-author-id')) fix.push('frontmatter
 for (const id of authors.filter((a) => a !== 'your-author-id')) {
   if (!existsSync(path.join(ROOT, 'src/content/authors', `${id}.yaml`))) fix.push(`frontmatter: no author file src/content/authors/${id}.yaml.`);
 }
+if (/\bTODO\b/.test(fm?.[1] ?? '')) fix.push('frontmatter: a TODO is still there. Finish that field and delete the comment.');
 if (field('draft') === 'true') fix.push('frontmatter: remove `draft: true`, or the deploy preview won\'t show the post.');
 if (/^\[\s*\]$/.test(field('tags') || '[]')) review.push('frontmatter: no tags. Add one to four lowercase topics, reusing existing tags where they fit.');
 
@@ -86,8 +87,11 @@ lines.forEach((line, i) => {
     return;
   }
   if (fence) {
-    if (/^(?:bash|sh|shell|zsh|console)$/.test(language) && /^\s*\$ /.test(line)) {
-      review.push(`line ${n}: "$ " prompt in a ${language} block. The copy button copies it too; drop it unless the block mixes commands and output.`);
+    if (/^(?:bash|sh|shell|zsh|console)$/.test(language) && /^\s*(?:\([^)]*\)\s*)?\$(?:\s|[a-z])/.test(line)) {
+      review.push(`line ${n}: shell prompt in a ${language} block. The copy button copies it too; drop it unless the block mixes commands and output.`);
+    }
+    if (/&(?:amp|lt|gt|quot|apos|#0*39|#x27);/.test(line)) {
+      review.push(`line ${n}: HTML entity in code (${line.match(/&[#\w]+;/)[0]}), probably left over from a conversion.`);
     }
     return;
   }
@@ -112,6 +116,9 @@ lines.forEach((line, i) => {
   if (/[—–]/.test(line)) dashes.push(n);
   for (const [, href] of line.matchAll(/\]\((http:\/\/[^)\s]+)/g)) {
     if (!/^http:\/\/(?:localhost|127\.0\.0\.1)/.test(href)) review.push(`line ${n}: plain http link ${href}. Use https if the site supports it.`);
+  }
+  for (const [link, ref] of line.matchAll(/https?:\/\/github\.com\/[\w.-]+\/[\w.-]+\/blob\/([^/\s)]+)\/[^\s)]*#L\d+/g)) {
+    if (!/^[0-9a-f]{7,40}$/.test(ref)) review.push(`line ${n}: ${link.slice(0, 90)} points at line numbers on the "${ref}" branch, which drift. Pin it to a commit.`);
   }
   if (/[?&]utm_[a-z]+=/.test(line)) review.push(`line ${n}: link with tracking parameters (utm_). Remove them.`);
 });

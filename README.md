@@ -94,7 +94,7 @@ Then edit by hand:
 - **Themes:** light and dark. Readers can follow their system setting or pick one, and the site remembers the choice.
 - **Feeds and AI access:** full-text RSS at `/rss.xml`, a Markdown copy of every post at `/<slug>.md`, and `/llms.txt`.
 - **Search and sharing:** a sitemap, JSON-LD and generated link-preview images at `/og/<slug>.png`.
-- **Privacy:** no third-party scripts and no cookies. A Content-Security-Policy with build-time hashes blocks any script that isn't ours.
+- **Privacy:** no trackers, no ads and no cookies. A Content-Security-Policy with build-time hashes blocks scripts and frames from other sites. On Netlify's free plan, Netlify adds a badge script to public pages; the policy blocks its inline parts, so the badge doesn't render and the script can't contact Netlify.
 
 ## Design
 
