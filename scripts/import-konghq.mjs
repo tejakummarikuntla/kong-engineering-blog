@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Import a post from konghq.com/blog into src/content/posts/<slug>/index.md.
 //
-//   npm run import -- https://konghq.com/blog/engineering/<slug> [--tags a,b,c] [--force]
+//   npm run import:konghq -- https://konghq.com/blog/engineering/<slug> [--tags a,b,c] [--force]
 //
 // konghq.com is a Next.js site backed by Payload CMS, and every post page embeds
 // its CMS document in __NEXT_DATA__. This script reads that JSON instead of
@@ -36,7 +36,7 @@ const { values: opts, positionals } = parseArgs({
 
 const sourceUrl = positionals[0];
 if (!sourceUrl || !/^https:\/\/konghq\.com\/blog\//.test(sourceUrl)) {
-  console.error('Usage: npm run import -- https://konghq.com/blog/<category>/<slug> [--tags a,b] [--force]');
+  console.error('Usage: npm run import:konghq -- https://konghq.com/blog/<category>/<slug> [--tags a,b] [--force]');
   process.exit(1);
 }
 

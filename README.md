@@ -15,6 +15,28 @@ npm run preview    # serves dist/
 
 You need Node 22.23.4 or later. The Content-Security-Policy is added at build time, so check scripts and styles against `npm run preview`, not `npm run dev`.
 
+## Publishing
+
+The site deploys from GitHub to Netlify:
+
+1. A post is a folder with a Markdown file. Add it on a branch and open a pull request.
+2. Netlify builds the pull request and comments on it with a deploy preview link. Reviewers read the post there.
+3. Merging to `main` publishes it.
+
+**Staying out of search results:** every page and file carries `X-Robots-Tag: noindex` and a noindex meta tag. Deploy previews get Netlify's own noindex header as well. Crawling stays allowed so search engines can see those tags; a `robots.txt` block would hide the noindex from them. Share the link inside Kong only.
+
+### Add a post with Claude Code
+
+Open this repository in Claude Code and hand over the draft, for example "Add this to the engineering blog: <Google Doc link>". The `kong-engineering-post` skill does the rest:
+
+- reads the Markdown, Google Doc, Claude artifact or URL;
+- creates the post folder;
+- edits for the blog's style and charter;
+- runs the checks;
+- opens the pull request.
+
+It asks before pushing.
+
 ## Write a post
 
 ```bash
@@ -43,7 +65,7 @@ Each author has a YAML file in `src/content/authors/` with `name` and optional `
 ## Move a post from konghq.com
 
 ```bash
-npm run import -- https://konghq.com/blog/engineering/<slug> --tags luajit,arm64
+npm run import:konghq -- https://konghq.com/blog/engineering/<slug> --tags luajit,arm64
 ```
 
 konghq.com runs on Payload CMS, and each post page embeds its CMS document. The importer reads that data instead of scraping HTML. It does four things:

@@ -13,8 +13,10 @@
     "preview": "astro preview",
     "check": "astro check",
     "new": "node scripts/new-post.mjs",
-    "import": "node scripts/import-konghq.mjs",
-    "portable": "astro build && node scripts/portable.mjs"
+    "portable": "astro build && node scripts/portable.mjs",
+    "import:konghq": "node scripts/import-konghq.mjs",
+    "import:md": "node scripts/import-markdown.mjs",
+    "check:post": "node scripts/check-post.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

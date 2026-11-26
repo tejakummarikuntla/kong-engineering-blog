@@ -47,8 +47,13 @@ const codeSurfaces = {
 /** @param {'bg' | 'border' | 'chrome' | 'gutter'} key */
 const surface = (key) => /** @param {{ theme: { type: string } }} ctx */ ({ theme }) => codeSurfaces[theme.type === 'dark' ? 'dark' : 'light'][key];
 
+// On Netlify, URL is the site's main address and DEPLOY_PRIME_URL is the address of the
+// deploy being built, so a deploy preview links to itself (canonical, feeds, link-preview
+// images). Once the custom domain is set, URL becomes https://engineering.konghq.com.
+const netlifySite = process.env.CONTEXT === 'production' ? process.env.URL : process.env.DEPLOY_PRIME_URL;
+
 export default defineConfig({
-  site: 'https://engineering.konghq.com',
+  site: netlifySite ?? 'https://engineering.konghq.com',
   integrations: [
     // Must come before mdx() so it also handles code blocks in .mdx posts.
     expressiveCode({

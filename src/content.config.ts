@@ -13,7 +13,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     // One or two plain sentences: what the post covers. Shown in lists, feeds and link previews.
-    description: z.string().max(240),
+    description: z.string().min(1, 'Write a one- or two-sentence description').max(240),
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     authors: z.array(reference('authors')).min(1),

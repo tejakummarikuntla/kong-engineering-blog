@@ -1,0 +1,48 @@
+# AGENTS.md
+
+Guidance for AI agents and people working in this repository.
+
+## What this is
+
+A prototype of Kong Engineering (engineering.konghq.com), built as a static site with Astro 7. Posts are Markdown files in `src/content/posts/`. A pull request gets a Netlify deploy preview, and merging to `main` publishes. The repository is private, and the prototype is kept out of search engines.
+
+## Adding a post
+
+Use the `kong-engineering-post` skill in `.claude/skills/kong-engineering-post/`. It takes a Markdown file, pasted text, a Google Doc, a Claude artifact or a URL, brings it into the blog's format and style, runs the checks and opens a pull request. Don't push posts to `main` directly.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local server at http://localhost:4321. Drafts are shown. |
+| `npm run check` | Type and content-schema checks. |
+| `npm run build` | Production build into `dist/`. Netlify runs `check`, then `build`. |
+| `npm run preview` | Serves `dist/`. Use it to test the Content-Security-Policy, which dev mode doesn't apply. |
+| `npm run new -- "Title" --author <id>` | Starts an empty draft. |
+| `npm run import:md -- <file or Google Doc link>` | Creates a post from a Markdown draft and saves its images beside it. |
+| `npm run import:konghq -- <url>` | Moves a post from konghq.com/blog. |
+| `npm run check:post -- <slug>` | Lists what to fix before the PR and what to review with the author. |
+| `npm run portable` | A copy of the site with relative links, for opening from any folder. |
+
+## Layout
+
+```
+src/content/posts/<slug>/index.md   one folder per post, images beside it
+src/content/authors/<id>.yaml       authors; headshot beside the file
+src/content.config.ts               frontmatter schemas
+src/pages/                          home, [slug], [slug].md, authors, tags, about, rss.xml, llms.txt, og images, robots.txt
+src/components/HeroArt.astro        the home page drawing
+src/styles/global.css               design tokens and styles
+astro.config.mjs                    Markdown pipeline, code blocks, Content-Security-Policy
+scripts/                            importers, post checker, new-post, portable build
+netlify.toml                        build, headers (including X-Robots-Tag)
+```
+
+## Rules
+
+- **No third-party scripts, trackers, embeds or fonts.** The Content-Security-Policy in `astro.config.mjs` blocks them on purpose. Don't loosen it to make something work; ask first.
+- **Prototype mode.** Keep `PUBLIC_PROTOTYPE=true` and the `X-Robots-Tag` header in `netlify.toml` until launch is approved. They keep every page and file out of search results.
+- **Markdown pipeline.** Astro 7 renders Markdown with Sätteri. Markdown plugins go in `markdown.processor`, not the deprecated `rehypePlugins`.
+- **Author files.** These hold professional information only: never email addresses or personal details. Bios need the author's confirmation, and someone who has left Kong gets `former: true`.
+- **Design.** Colour and spacing tokens live in `src/styles/global.css`. Light mode uses a black lockup; dark mode uses the Navy Green background with a lime lockup. Lime is a highlighter, never a fill.
+- **Don't commit build output:** `dist/`, `dist-portable/` and `snapshots/`.

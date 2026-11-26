@@ -83,7 +83,7 @@ It also did something we didn't ask for: while investigating the failures, the w
 
 One test compares the output of our `conf_loader` against an expected table, and it had been failing at random for years. Engineers had tried to fix it before, but it never stayed fixed. The failure looked like this (trimmed for length):
 
-```
+```text
 FAIL spec/01-unit/04-prefix_handler_spec.lua:994: NGINX conf compiler prepare_prefix() dumps Kong conf
 spec/01-unit/04-prefix_handler_spec.lua:997: Expected objects to be the same.
 Passed in:
