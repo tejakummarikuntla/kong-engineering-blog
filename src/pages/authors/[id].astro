@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, type Author, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const authors = await getCollection('authors');
+  return authors.map((author) => ({
+    params: { id: author.id },
+    props: { author, posts: posts.filter((p) => p.data.authors.some((ref) => ref.id === author.id)) },
+  }));
+}
+
+interface Props {
+  author: Author;
+  posts: Post[];
+}
+
+const { author, posts } = Astro.props;
+const { name, title, bio, links } = author.data;
+---
+
+<Base title={name} description={`Posts by ${name}${title ? `, ${title} at Kong` : ''}.`}>
+  <section class="wrap page-head">
+    <div class="author-head">
+      <Avatar author={author} size={88} loading="eager" />
+      <div>
+        <p class="label">Author</p>
+        <h1>{name}</h1>
+        {title && <p class="role">{title}, Kong</p>}
+      </div>
+    </div>
+    {bio && <p>{bio}</p>}
+    {
+      links.length > 0 && (
+        <ul class="post-links">
+          {links.map((link) => (
+            <li>
+              <a href={link.url}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+  <section class="wrap index" aria-label={`Posts by ${name}`}>
+    <h2 class="year tick">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</h2>
+    <PostList posts={posts} byYear={false} />
+  </section>
+</Base>

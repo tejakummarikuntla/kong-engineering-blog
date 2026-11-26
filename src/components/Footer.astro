@@ -1,0 +1,21 @@
+---
+import { SITE } from '../site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>
+      {SITE.name} is written by the engineers who build Kong and edited by Kong's Developer Relations team. This site loads
+      no third-party scripts and sets no cookies.
+    </p>
+    <ul>
+      <li><a href="/rss.xml">RSS</a></li>
+      <li><a href="/llms.txt">llms.txt</a></li>
+      <li><a href={SITE.links.github}>GitHub</a></li>
+      <li><a href={SITE.links.docs}>Docs</a></li>
+      <li><a href={SITE.links.kong}>konghq.com</a></li>
+    </ul>
+    <p class="small">© {year} Kong Inc. · Set in Funnel Sans and Roboto Mono · Built with Astro</p>
+  </div>
+</footer>

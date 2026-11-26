@@ -1,0 +1,230 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import Toc from '../components/Toc.astro';
+import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, hostOf, type Post } from '../lib/content';
+import { SITE } from '../site';
+
+export async function getStaticPaths() {
+  // Post folders become top-level URLs, so they can't reuse a site page's name.
+  const reserved = new Set(['authors', 'tags', 'about', 'og', '404']);
+  const posts = await getPosts();
+  return posts.map((post, i) => {
+    if (reserved.has(post.id)) throw new Error(`Post folder "${post.id}" clashes with a site page. Rename the folder.`);
+    return { params: { slug: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } };
+  });
+}
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const authors = await getPostAuthors(post);
+const minutes = readingMinutes(post.body);
+const url = new URL(`/${post.id}/`, Astro.site);
+const markdownUrl = `/${post.id}.md`;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = post.data.toc && tocHeadings.filter((h) => h.depth === 2).length >= 3;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: (post.data.updated ?? post.data.date).toISOString(),
+  url: url.href,
+  mainEntityOfPage: url.href,
+  image: new URL(`/og/${post.id}.png`, Astro.site).href,
+  keywords: post.data.tags.join(', '),
+  author: authors.map((a) => ({
+    '@type': 'Person',
+    name: a.data.name,
+    ...(a.data.title && { jobTitle: a.data.title }),
+    url: new URL(`/authors/${a.id}/`, Astro.site).href,
+  })),
+  publisher: { '@type': 'Organization', name: 'Kong Inc.', url: SITE.links.kong },
+  ...(post.data.origin && { isBasedOn: post.data.origin.url }),
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={`/og/${post.id}.png`}
+  type="article"
+  published={post.data.date}
+  modified={post.data.updated}
+  authorNames={authors.map((a) => a.data.name)}
+  markdownUrl={markdownUrl}
+  jsonLd={jsonLd}
+>
+  <article class="wrap post-layout">
+    <aside class="toc-rail">{showToc && <Toc headings={tocHeadings} />}</aside>
+
+    <div class="post-main">
+      <header class="post-header">
+        {
+          post.data.tags.length > 0 && (
+            <ul class="tags" aria-label="Tags">
+              {post.data.tags.map((tag) => (
+                <li>
+                  <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <h1>{post.data.title}</h1>
+        <p class="dek">{post.data.description}</p>
+        <div class="byline">
+          <span class="faces">{authors.map((author) => <Avatar author={author} size={34} loading="eager" />)}</span>
+          <span>
+            By{' '}
+            {
+              authors.map((author, i) => (
+                <>
+                  {i > 0 && (i === authors.length - 1 ? ' and ' : ', ')}
+                  <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+                </>
+              ))
+            }
+          </span>
+        </div>
+        <dl class="spec">
+          <div>
+            <dt class="label">Published</dt>
+            <dd><time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time></dd>
+          </div>
+          {
+            post.data.updated && (
+              <div>
+                <dt class="label">Updated</dt>
+                <dd>
+                  <time datetime={post.data.updated.toISOString()}>{isoDate(post.data.updated)}</time>
+                </dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="label">Reading time</dt>
+            <dd>{minutes} min</dd>
+          </div>
+          {
+            post.data.origin && (
+              <div>
+                <dt class="label">First published on</dt>
+                <dd>
+                  <a href={post.data.origin.url}>{hostOf(post.data.origin.url)}</a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </header>
+
+      {
+        post.data.editorNote && (
+          <aside class="editor-note" aria-label="Editor's note">
+            <p class="label">Editor's note</p>
+            <p>{post.data.editorNote}</p>
+          </aside>
+        )
+      }
+
+      {
+        showToc && (
+          <details class="toc-inline">
+            <summary class="label">On this page</summary>
+            <Toc headings={tocHeadings} />
+          </details>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <footer class="post-end">
+        <h2 class="label">Written by</h2>
+        <ul class="author-cards">
+          {
+            authors.map((author) => (
+              <li class="author-card">
+                <Avatar author={author} size={44} />
+                <div>
+                  <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+                  {author.data.title && <p>{author.data.title}</p>}
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="post-links">
+          <li><a href={markdownUrl}>Read as Markdown</a></li>
+          {post.data.origin && <li><a href={post.data.origin.url}>Original on {hostOf(post.data.origin.url)}</a></li>}
+          {SITE.editBaseUrl && <li><a href={`${SITE.editBaseUrl}src/content/posts/${post.id}/index.md`}>Suggest an edit</a></li>}
+          <li><a href="/rss.xml">Subscribe with RSS</a></li>
+        </ul>
+      </footer>
+
+      {
+        (older || newer) && (
+          <nav class="pager" aria-label="More posts">
+            {older && (
+              <a class="prev" href={`/${older.id}/`}>
+                <span class="label">← Older</span>
+                <span>{older.data.title}</span>
+              </a>
+            )}
+            {newer && (
+              <a class="next" href={`/${newer.id}/`}>
+                <span class="label">Newer →</span>
+                <span>{newer.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<script>
+  // Mark the table-of-contents entry for the section being read.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]')];
+  const headings = [...document.querySelectorAll<HTMLElement>('.prose :is(h2, h3)[id]')].filter((h) =>
+    links.some((a) => a.hash === `#${h.id}`),
+  );
+
+  function update() {
+    let current = headings[0];
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top < 120) current = heading;
+      else break;
+    }
+    for (const link of links) link.setAttribute('aria-current', String(link.hash === `#${current?.id}`));
+  }
+
+  if (headings.length) {
+    let queued = false;
+    addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

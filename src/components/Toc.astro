@@ -1,0 +1,36 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+// h2s, with the h3s under each one.
+const tree: { heading: MarkdownHeading; children: MarkdownHeading[] }[] = [];
+for (const heading of Astro.props.headings) {
+  if (heading.depth === 2 || tree.length === 0) tree.push({ heading, children: [] });
+  else if (heading.depth === 3) tree.at(-1)!.children.push(heading);
+}
+---
+
+<nav class="toc" aria-label="On this page">
+  <p class="label" aria-hidden="true">On this page</p>
+  <ol>
+    {
+      tree.map(({ heading, children }) => (
+        <li>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+          {children.length > 0 && (
+            <ol>
+              {children.map((child) => (
+                <li>
+                  <a href={`#${child.slug}`}>{child.text}</a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

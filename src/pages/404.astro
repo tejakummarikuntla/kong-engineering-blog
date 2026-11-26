@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/content';
+
+const recent = (await getPosts()).slice(0, 3);
+---
+
+<Base title="Page not found">
+  <section class="wrap page-head">
+    <p class="label">404</p>
+    <h1>No page at this address</h1>
+    <p>It may have moved, or the link has a typo. The latest posts are below, and <a href="/">the home page</a> lists them all.</p>
+  </section>
+  <section class="wrap index" aria-label="Latest posts">
+    <h2 class="year tick">Latest</h2>
+    <PostList posts={recent} byYear={false} />
+  </section>
+</Base>

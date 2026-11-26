@@ -1,0 +1,48 @@
+<button class="theme-toggle" type="button" data-theme-toggle data-mode="system" aria-label="Colour theme: follows your system" title="Theme: system">
+  <svg class="i-system" viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+    <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path>
+  </svg>
+  <svg class="i-light" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square">
+    <circle cx="8" cy="8" r="3"></circle>
+    <path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"></path>
+  </svg>
+  <svg class="i-dark" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"></path>
+  </svg>
+</button>
+
+<script>
+  // Cycles system -> light -> dark. "system" removes data-theme so the OS preference applies.
+  type Mode = 'system' | 'light' | 'dark';
+  const KEY = 'theme';
+  const order: Mode[] = ['system', 'light', 'dark'];
+  const names: Record<Mode, string> = { system: 'follows your system', light: 'light', dark: 'dark' };
+  const root = document.documentElement;
+
+  let mode: Mode = 'system';
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'light' || saved === 'dark') mode = saved;
+  } catch {}
+
+  function apply(next: Mode) {
+    mode = next;
+    if (mode === 'system') delete root.dataset.theme;
+    else root.dataset.theme = mode;
+    try {
+      if (mode === 'system') localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, mode);
+    } catch {}
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+      button.dataset.mode = mode;
+      button.setAttribute('aria-label', `Colour theme: ${names[mode]}. Select to change.`);
+      button.title = `Theme: ${names[mode]}`;
+    }
+  }
+
+  apply(mode);
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    button.addEventListener('click', () => apply(order[(order.indexOf(mode) + 1) % order.length]));
+  }
+</script>

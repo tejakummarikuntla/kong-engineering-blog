@@ -1,0 +1,117 @@
+# Kong Engineering
+
+A prototype of **engineering.konghq.com**, where Kong engineers write about how Kong is built. It's a static site built with [Astro](https://astro.build) 7.
+
+Every page shows a PROTOTYPE banner and a `noindex` tag, and `robots.txt` disallows everything, until you build with `PUBLIC_PROTOTYPE=false`.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # static site in dist/
+npm run preview    # serves dist/
+```
+
+You need Node 22.23.4 or later. The Content-Security-Policy is added at build time, so check scripts and styles against `npm run preview`, not `npm run dev`.
+
+## Write a post
+
+```bash
+npm run new -- "How we cut p99 latency in half" --author your-id
+```
+
+This creates `src/content/posts/<slug>/index.md` as a draft. The folder name becomes the URL: `engineering.konghq.com/<slug>/`. Put images next to `index.md` and reference them as `./image.png`. Astro resizes them and converts them to WebP.
+
+| Frontmatter | Required | Notes |
+| --- | --- | --- |
+| `title` | yes | |
+| `description` | yes | One or two plain sentences, at most 240 characters. Shown in lists, feeds and link previews. |
+| `date` | yes | `YYYY-MM-DD` |
+| `authors` | yes | Author ids: file names in `src/content/authors/` |
+| `tags` | no | Lowercase topics, such as `luajit` |
+| `updated` | no | The date of a correction |
+| `editorNote` | no | Shown above the post |
+| `origin.url` | no | For a moved post, where it first appeared |
+| `draft` | no | `true` keeps the post out of builds |
+| `toc` | no | `false` hides the table of contents |
+
+Code blocks use [Expressive Code](https://expressive-code.com). Add a file name with ` ```lua title="kong/init.lua" `, line numbers with ` ```lua showLineNumbers `, and a diff with ` ```diff lang="lua" `.
+
+Each author has a YAML file in `src/content/authors/` with `name` and optional `title`, `bio`, `links` and `avatar` (an image file next to it).
+
+## Move a post from konghq.com
+
+```bash
+npm run import -- https://konghq.com/blog/engineering/<slug> --tags luajit,arm64
+```
+
+konghq.com runs on Payload CMS, and each post page embeds its CMS document. The importer reads that data instead of scraping HTML. It does four things:
+
+- converts the post's Markdown, rich-text, image, code and video blocks;
+- downloads the images;
+- drops the calls to action that konghq.com inserts into posts;
+- adds an author file for each new author, with name, job title and headshot only.
+
+Then edit by hand:
+
+- Rewrite `description`. The CMS one is search copy.
+- Pick topic tags.
+- Check code-block languages. The CMS often labels C, shell and gdb output as `lua`.
+- Confirm the date and byline. Some older posts carry the date they were re-imported into the CMS.
+- Add an `editorNote` if you removed or fixed anything.
+
+## What the prototype includes
+
+- **Posts:** four posts moved from konghq.com/blog. They include the KIC 3.4.0 incident write-up by Saju Pillai, Wanny Morellato, Andrew Jessup and Charly Molter.
+- **Pages:**
+  - a home page grouped by year;
+  - post pages with a table of contents;
+  - author pages and tag pages;
+  - an About page with the charter.
+- **Themes:** light and dark. Readers can follow their system setting or pick one, and the site remembers the choice.
+- **Feeds and AI access:** full-text RSS at `/rss.xml`, a Markdown copy of every post at `/<slug>.md`, and `/llms.txt`.
+- **Search and sharing:** a sitemap, JSON-LD and generated link-preview images at `/og/<slug>.png`.
+- **Privacy:** no third-party scripts and no cookies. A Content-Security-Policy with build-time hashes blocks any script that isn't ours.
+
+## Design
+
+This is the Kong brand in a quieter register.
+
+**Shared with the brand:**
+
+- Navy Green `#001408` and Electric Lime `#CCFF00`
+- the warm-green Bay greys
+- Funnel Sans and Roboto Mono
+- the official Kong lockup
+- the blueprint line language: hairlines with cross marks
+
+**Different from konghq.com:** the marketing site leads with Electric, with lime fields and glow. This site leads with Architect:
+
+- a paper-coloured page;
+- Navy Green type;
+- lime only as a highlighter, for text selection, link hover and the active table-of-contents entry.
+
+Dark mode uses the brand's Navy Green background.
+
+The design is for reading code:
+
+- **Text:** prose is limited to about 70 characters a line.
+- **Code:** blocks may run wider than the text and go edge to edge on phones. Long lines scroll instead of wrapping. Every block has a copy button and a language label.
+
+All colour tokens are in `src/styles/global.css`, and the code-block surfaces are in `astro.config.mjs`.
+
+## Deploy
+
+Use Netlify, as developer.konghq.com does. `netlify.toml` holds the build command and the security headers. For engineering.konghq.com, add a CNAME record in Route 53 that points to the Netlify site.
+
+## Layout
+
+```
+src/content/posts/<slug>/index.md   posts, with their images beside them
+src/content/authors/<id>.yaml       authors, with their headshots beside them
+src/pages/                          home, [slug], authors, tags, about, rss.xml, llms.txt, og images
+src/styles/global.css               design tokens and styles
+scripts/import-konghq.mjs           moves a post from konghq.com
+scripts/new-post.mjs                starts a draft
+```

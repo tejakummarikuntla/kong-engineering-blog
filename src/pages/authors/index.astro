@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Avatar from '../../components/Avatar.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+const count = (id: string) => posts.filter((p) => p.data.authors.some((ref) => ref.id === id)).length;
+const authors = (await getCollection('authors'))
+  .filter((author) => count(author.id) > 0)
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Base title="Authors" description="The engineers who write for Kong Engineering.">
+  <section class="wrap page-head">
+    <p class="label">Authors</p>
+    <h1>Written by the people who did the work</h1>
+    <p>Every post carries the names of the engineers who wrote it.</p>
+  </section>
+  <section class="wrap">
+    <ul class="people">
+      {
+        authors.map((author) => (
+          <li>
+            <Avatar author={author} size={48} loading="eager" />
+            <div>
+              <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+              <p>
+                {author.data.title && <>{author.data.title} · </>}
+                {count(author.id)} {count(author.id) === 1 ? 'post' : 'posts'}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

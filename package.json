@@ -1,0 +1,38 @@
+{
+  "name": "kong-engineering-blog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kong Engineering: posts by the engineers who build Kong. Static site built with Astro.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new": "node scripts/new-post.mjs",
+    "import": "node scripts/import-konghq.mjs",
+    "portable": "astro build && node scripts/portable.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "@expressive-code/plugin-line-numbers": "^0.44.4",
+    "@fontsource-variable/funnel-sans": "^5.3.0",
+    "@fontsource-variable/roboto-mono": "^5.3.0",
+    "@fontsource/funnel-sans": "^5.3.0",
+    "astro": "^7.4.13",
+    "astro-expressive-code": "^0.44.4",
+    "github-slugger": "^2.0.0",
+    "satori": "^0.63.2",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

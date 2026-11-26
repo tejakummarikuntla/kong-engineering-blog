@@ -1,0 +1,31 @@
+---
+import KongLogo from '../assets/kong-logo.svg';
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE } from '../site';
+
+const nav = [
+  { href: '/authors/', label: 'Authors' },
+  { href: '/about/', label: 'About' },
+  { href: '/rss.xml', label: 'RSS', className: 'wide-only' },
+];
+const current = (href: string) => Astro.url.pathname.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+      <KongLogo class="logo" aria-hidden="true" />
+      <span class="name">Engineering</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      {
+        nav.map(({ href, label, className }) => (
+          <a href={href} class={className} aria-current={current(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,49 @@
+---
+import { getPostAuthors, readingMinutes, isoDate, type Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+  /** Group under year headings (the home page) or show one flat list. */
+  byYear?: boolean;
+}
+
+const { posts, byYear = true } = Astro.props;
+
+const items = await Promise.all(
+  posts.map(async (post) => ({ post, authors: await getPostAuthors(post), minutes: readingMinutes(post.body) })),
+);
+
+const groups = byYear
+  ? Object.entries(Object.groupBy(items, ({ post }) => String(post.data.date.getUTCFullYear()))).sort(([a], [b]) => Number(b) - Number(a))
+  : [['', items] as const];
+---
+
+{
+  groups.map(([year, group]) => (
+    <section class="year-group" aria-label={year || undefined}>
+      {year && <h2 class="year tick">{year}</h2>}
+      <ol class="post-list">
+        {group!.map(({ post, authors, minutes }) => (
+          <li class="post-item">
+            <time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time>
+            <div>
+              <h3>
+                <a href={`/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              <p class="dek">{post.data.description}</p>
+              <p class="meta">
+                {authors.map((author, i) => (
+                  <>
+                    {i > 0 && (i === authors.length - 1 ? ' and ' : ', ')}
+                    <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+                  </>
+                ))}
+                <span class="dot">{minutes} min read</span>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))
+}
