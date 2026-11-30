@@ -1,0 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+name: "Adam DeHaven"
+title: "Senior Staff Software Engineer"
+avatar: ./adam-dehaven.jpg
+bio: "Adam works on Konnect's frontend architecture and the Konnect Dev Portal. Adam spoke about Konnect's move to micro frontends at VueConf Toronto 2023."
+links:
+  - { label: GitHub, url: "https://github.com/adamdehaven" }

@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, isoDate, topicCounts } from '../../lib/content';
+
+const posts = await getPosts();
+const topics = topicCounts(posts).map((topic) => ({
+  ...topic,
+  posts: posts.filter((post) => post.data.tags.includes(topic.id)),
+}));
+---
+
+<Base title="Topics" description="Every topic on Kong Engineering, with the posts under each." markdownUrl="/topics.md">
+  <section class="wrap page-head">
+    <p class="label">Topics</p>
+    <h1>Browse by topic</h1>
+    <p>
+      <span class="mono">{String(topics.length).padStart(2, '0')}</span> topics across{' '}
+      <span class="mono">{String(posts.length).padStart(2, '0')}</span> posts. A post files under one to four of them.
+    </p>
+  </section>
+  <section class="wrap topic-grid" aria-label="Topics">
+    {
+      topics.map((topic) => (
+        <article class="topic-card" id={topic.id}>
+          <header>
+            <h2>
+              <a href={`/topics/${topic.id}/`}>
+                <span class="hash" aria-hidden="true">#</span>
+                {topic.id}
+              </a>
+            </h2>
+            <span class="topic-count">
+              {String(topic.count).padStart(2, '0')} {topic.count === 1 ? 'post' : 'posts'}
+            </span>
+          </header>
+          <p class="topic-about">
+            <strong>{topic.name}.</strong> {topic.description}
+          </p>
+          <ol class="topic-posts">
+            {topic.posts.map((post) => (
+              <li>
+                <time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time>
+                <a href={`/${post.id}/`}>{post.data.title}</a>
+              </li>
+            ))}
+          </ol>
+        </article>
+      ))
+    }
+  </section>
+</Base>

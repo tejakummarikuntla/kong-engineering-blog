@@ -9,7 +9,8 @@
 // src/content/posts/<slug>/index.md as a draft and saves every image next to it: images
 // embedded as data URIs (Google's export does this), remote images, and images given
 // relative to the source file. The first "# Heading" becomes the title unless --title is
-// set. Frontmatter already in the draft (title, description, date, tags) is reused.
+// set. Frontmatter already in the draft (title, description, date, tags) is reused. Tags are
+// topic ids from src/data/topics.json; tags in the draft that aren't topics are dropped.
 //
 // This only moves content into place. The editorial pass is in
 // .claude/skills/kong-engineering-post/SKILL.md, and `npm run check:post -- <slug>` lists
@@ -18,6 +19,7 @@
 import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { parseTopics, topicList } from './topics.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const UA = 'Mozilla/5.0 (compatible; kong-engineering-import/0.1)';
@@ -39,6 +41,9 @@ const source = positionals[0];
 if (!source) {
   fail('Usage: npm run import:md -- <file.md | url | Google Doc link> [--title "..."] [--authors id,id] [--tags a,b]');
 }
+
+const topics = parseTopics(opts.tags);
+if (topics.unknown.length) fail(`Not a topic: ${topics.unknown.join(', ')}. Use ids from src/data/topics.json:\n${topicList()}`);
 
 const warnings = [];
 
@@ -214,7 +219,10 @@ for (const id of authors) {
 }
 if (!authors.length) warnings.push('no --authors given: set authors in the frontmatter');
 
-const tags = (opts.tags ?? existing.tags?.replace(/[[\]]/g, '') ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+const draftTopics = parseTopics(existing.tags);
+if (!opts.tags && draftTopics.unknown.length) warnings.push(`dropped tags that aren't topics: ${draftTopics.unknown.join(', ')}`);
+const tags = (opts.tags ? topics.known : draftTopics.known).slice(0, 4);
+if (!tags.length) warnings.push('no topics yet: pick one to four from src/data/topics.json');
 const date = opts.date ?? (/^\d{4}-\d{2}-\d{2}/.test(existing.date ?? '') ? existing.date.slice(0, 10) : new Date().toISOString().slice(0, 10));
 const description = existing.description ?? '';
 
@@ -224,7 +232,7 @@ const frontmatter = [
   `description: ${JSON.stringify(description)}${description ? '' : ' # one or two plain sentences, at most 240 characters'}`,
   `date: ${date}`,
   `authors: [${authors.join(', ') || 'your-author-id'}]`,
-  `tags: [${tags.join(', ')}]`,
+  `tags: [${tags.join(', ')}]${tags.length ? '' : ' # one to four topics from src/data/topics.json'}`,
   'draft: true',
   '---',
   '',

@@ -23,7 +23,7 @@ Read `references/sources.md` for the details of your input type. In short:
 | --- | --- |
 | Markdown file or pasted text | Use the file. Save pasted text to a temporary `.md` file first. |
 | Google Doc link | Pass the link straight to `import:md` in step 2. It works when the doc is shared with "Anyone with the link"; sources.md covers restricted docs. |
-| konghq.com/blog URL | Run `npm run import:konghq -- <url> --tags a,b` instead of step 2. It reads Kong's CMS data, drops in-post calls to action and adds missing author files. Then go to step 3. |
+| konghq.com/blog URL | Run `npm run import:konghq -- <url> --tags a,b` instead of step 2, with topic ids from `src/data/topics.json`. It reads Kong's CMS data, drops in-post calls to action and adds missing author files. Then go to step 3. |
 | Claude artifact or Claude Doc link | Read it with your artifact or docs tool, convert the article to Markdown and save it to a temporary `.md` file. |
 | Any other web page | Fetch it, keep only the article, convert it to Markdown and save it to a temporary `.md` file. Republish only Kong's own writing or the author's own, with their consent. |
 
@@ -43,7 +43,7 @@ Read `references/style.md` and go through the post section by section:
 
 1. **Frontmatter.**
    - Write `description`: one or two plain sentences, at most 240 characters, saying what happened or what the reader learns.
-   - Choose one to four lowercase tags, reusing existing ones. List them with `grep -h '^tags:' src/content/posts/*/index.md`.
+   - Set `tags` to one to four topic ids from `src/data/topics.json`: the topics a reader would browse to find this post. The build rejects anything else. If no topic fits, add one to that file with an `id`, `name` and one-line `description`, and say so in the pull request.
    - Set `date` to the publication date. A moved post keeps the date it first appeared.
 2. **Structure.** Sections are `##` and subsections are `###`, with no H1 in the body and no skipped levels. Keep the author's headings unless they're promotional.
 3. **Code.**

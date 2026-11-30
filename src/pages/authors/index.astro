@@ -11,28 +11,56 @@ const authors = (await getCollection('authors'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name));
 ---
 
-<Base title="Authors" description="The engineers who write for Kong Engineering.">
+<Base title="Authors" description="The engineers who write for Kong Engineering." markdownUrl="/authors.md">
   <section class="wrap page-head">
     <p class="label">Authors</p>
     <h1>Written by the people who did the work</h1>
     <p>Every post carries the names of the engineers who wrote it.</p>
+    <label class="find-box people-find">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"></circle><path d="m10.25 10.25 3.25 3.25"></path></svg>
+      <input type="text" placeholder="Find an author by name or role" aria-label="Find an author" autocomplete="off" spellcheck="false" data-people-find />
+    </label>
   </section>
   <section class="wrap">
-    <ul class="people">
+    <ul class="people" data-people>
       {
-        authors.map((author) => (
-          <li>
-            <Avatar author={author} size={48} loading="eager" />
-            <div>
-              <a href={`/authors/${author.id}/`}>{author.data.name}</a>
-              <p>
-                {roleOf(author) && <>{roleOf(author)} · </>}
-                {count(author.id)} {count(author.id) === 1 ? 'post' : 'posts'}
-              </p>
-            </div>
-          </li>
-        ))
+        authors.map((author) => {
+          const role = roleOf(author);
+          const posts = count(author.id);
+          return (
+            <li data-person={`${author.data.name} ${role ?? ''}`}>
+              <Avatar author={author} size={48} loading="eager" />
+              <div class="person">
+                <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+                {role && <p class="person-role">{role}</p>}
+                <p class="person-count">
+                  {String(posts).padStart(2, '0')} {posts === 1 ? 'post' : 'posts'}
+                </p>
+              </div>
+            </li>
+          );
+        })
       }
     </ul>
+    <p class="people-none" role="status" data-people-none hidden>No author matches.</p>
   </section>
 </Base>
+
+<script>
+  import { fold } from '../../lib/fold';
+
+  const find = document.querySelector<HTMLInputElement>('[data-people-find]');
+  const people = [...document.querySelectorAll<HTMLElement>('[data-person]')];
+  const none = document.querySelector<HTMLElement>('[data-people-none]')!;
+  find?.addEventListener('input', () => {
+    const words = fold(find.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const person of people) {
+      const text = fold(person.dataset.person!);
+      const match = words.every((word) => text.includes(word));
+      person.hidden = !match;
+      if (match) shown++;
+    }
+    none.hidden = shown > 0;
+  });
+</script>

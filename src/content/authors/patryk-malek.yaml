@@ -1,0 +1,8 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# Kong's CMS gives this author the id "patryk-maek-"; the file uses patryk-malek instead.
+name: "Patryk Małek"
+title: "Senior Software Engineer"
+avatar: ./patryk-malek.png
+bio: "Patryk works on Kong's Kubernetes products: Kong Operator, formerly Kong Gateway Operator, and Kong Ingress Controller."
+links:
+  - { label: GitHub, url: "https://github.com/pmalek" }

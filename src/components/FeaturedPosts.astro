@@ -1,0 +1,55 @@
+---
+// Posts pinned to the top of the home page with `featured: true`.
+import TopicChips from './TopicChips.astro';
+import { getPostAuthors, isoDate, joinNames, readingMinutes, type Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const cards = await Promise.all(
+  posts.map(async (post) => ({ post, authors: await getPostAuthors(post), minutes: readingMinutes(post.body) })),
+);
+---
+
+{
+  cards.length > 0 && (
+    <section class="wrap featured" aria-labelledby="featured-title">
+      <h2 class="label" id="featured-title">
+        Featured
+      </h2>
+      <ul class="featured-grid" data-count={cards.length}>
+        {cards.map(({ post, authors, minutes }) => (
+          <li class="featured-card">
+            <p class="featured-meta">
+              <span class="featured-mark" aria-hidden="true" />
+              <time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time>
+              <span class="dot">{minutes} min read</span>
+            </p>
+            <h3>
+              <a href={`/${post.id}/`}>{post.data.title}</a>
+            </h3>
+            <p class="featured-dek" id={`featured-dek-${post.id}`} data-dek>
+              {post.data.description}
+              <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`featured-dek-${post.id}`} data-dek-toggle hidden>
+                <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
+                <span data-dek-label>more</span>
+              </button>
+            </p>
+            <div class="featured-foot">
+              <p class="featured-by" title={joinNames(authors.map((author) => author.data.name))}>
+                {joinNames(authors.map((author) => author.data.name))}
+              </p>
+              <TopicChips ids={post.data.tags} max={2} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<script>
+  import '../lib/dek';
+</script>

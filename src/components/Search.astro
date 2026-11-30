@@ -1,0 +1,303 @@
+---
+// Site search: a header button and a dialog, also opened with Cmd+K, Ctrl+K or "/".
+// Full-text search runs on Pagefind (pagefind.app). `npm run build` indexes the built posts
+// into dist/pagefind/, and the browser loads only the index chunks a query needs, so there's
+// no server or search service to run. Topic matches and the empty state come from /posts.json.
+// The dev server has no index; use `npm run build && npm run preview` to try full-text search.
+---
+
+<button type="button" class="search-trigger" aria-haspopup="dialog" data-search-open>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"></circle><path d="m10.25 10.25 3.25 3.25"></path></svg>
+  <span class="search-label">Search</span>
+  <kbd class="search-kbd" data-search-kbd>Ctrl K</kbd>
+</button>
+
+<dialog class="search-dialog" aria-label="Search posts" data-search>
+  <div class="search-box" role="search">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"></circle><path d="m10.25 10.25 3.25 3.25"></path></svg>
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search posts, code, authors and topics"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      role="combobox"
+      aria-label="Search posts"
+      aria-autocomplete="list"
+      aria-controls="search-results"
+      aria-expanded="false"
+      data-search-input
+    />
+    <button type="button" class="search-esc" aria-label="Close search" data-search-close><kbd>esc</kbd></button>
+  </div>
+  <div class="search-body">
+    <p class="search-note" data-search-note></p>
+    <ul id="search-results" class="search-results" role="listbox" aria-label="Results" data-search-results></ul>
+  </div>
+  <div class="search-foot">
+    <span aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span aria-hidden="true"><kbd>↵</kbd> open</span>
+    <span aria-hidden="true"><kbd>esc</kbd> close</span>
+    <span class="search-status" role="status" aria-live="polite" data-search-status></span>
+  </div>
+</dialog>
+
+<script>
+  import { fold } from '../lib/fold';
+
+  type Post = {
+    url: string;
+    title: string;
+    description: string;
+    date: string;
+    topics: string[];
+    authors: { name: string }[];
+    minutes: number;
+  };
+  type Topic = { id: string; name: string; count: number };
+  type Person = { name: string; role: string; url: string; count: number };
+  type Hit = { href: string; title: string; meta: string; section?: string; excerpt?: string };
+  type PagefindResult = { data: () => Promise<PagefindData> };
+  type PagefindData = {
+    url: string;
+    excerpt: string;
+    meta: { title?: string };
+    sub_results?: { title: string; url: string; excerpt: string; locations?: number[] }[];
+  };
+  type Pagefind = {
+    options: (o: object) => Promise<void>;
+    init: () => Promise<void>;
+    debouncedSearch: (q: string, o?: object, ms?: number) => Promise<{ results: PagefindResult[] } | null>;
+  };
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+  const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
+  const list = dialog.querySelector<HTMLElement>('[data-search-results]')!;
+  const note = dialog.querySelector<HTMLElement>('[data-search-note]')!;
+  const status = dialog.querySelector<HTMLElement>('[data-search-status]')!;
+
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  for (const kbd of document.querySelectorAll('[data-search-kbd]')) kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+
+  const escape = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const terms = (q: string) => q.toLowerCase().split(/\s+/).filter((t) => t.length > 1);
+  // Marks each query term in plain text. Splitting on a capturing group puts the matches at odd indexes.
+  const highlight = (text: string, q: string) => {
+    const words = terms(q).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!words.length) return escape(text);
+    return text
+      .split(new RegExp(`(${words.join('|')})`, 'gi'))
+      .map((part, i) => (i % 2 ? `<mark>${escape(part)}</mark>` : escape(part)))
+      .join('');
+  };
+
+  // Post and topic metadata for the empty state, topic matches and result details.
+  type Catalog = { posts: Post[]; topics: Topic[]; authors: Person[] };
+  let catalog: Promise<Catalog> | null = null;
+  const loadCatalog = () => (catalog ??= fetch('/posts.json').then((res) => res.json() as Promise<Catalog>));
+
+  let pagefind: Promise<Pagefind> | null = null;
+  const loadPagefind = () =>
+    (pagefind ??= (async () => {
+      const url = '/pagefind/pagefind.js';
+      const pf: Pagefind = await import(/* @vite-ignore */ url);
+      await pf.options({ excerptLength: 24 });
+      await pf.init();
+      return pf;
+    })());
+
+  const metaLine = (post?: Post) =>
+    post ? [post.date, post.topics.map((t) => `#${t}`).join(' ')].filter(Boolean).join(' · ') : '';
+
+  let active = -1;
+  function options() {
+    return [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+  }
+  function setActive(i: number) {
+    const all = options();
+    if (!all.length) return;
+    active = (i + all.length) % all.length;
+    all.forEach((el, n) => el.setAttribute('aria-selected', String(n === active)));
+    input.setAttribute('aria-activedescendant', all[active].id);
+    all[active].scrollIntoView({ block: 'nearest' });
+  }
+
+  function render(groups: { label: string; hits: Hit[] }[], q: string) {
+    let n = 0;
+    list.innerHTML = groups
+      .filter((g) => g.hits.length)
+      .map(
+        (g) =>
+          `<li class="search-group" role="presentation">${escape(g.label)}</li>` +
+          g.hits
+            .map(
+              (hit) =>
+                `<li role="option" id="search-hit-${n++}" class="search-hit" aria-selected="false">` +
+                `<a href="${escape(hit.href)}" tabindex="-1">` +
+                (hit.meta ? `<span class="hit-meta">${escape(hit.meta)}</span>` : '') +
+                `<span class="hit-title">${highlight(hit.title, q)}</span>` +
+                (hit.section ? `<span class="hit-section">§ ${highlight(hit.section, q)}</span>` : '') +
+                (hit.excerpt ? `<span class="hit-excerpt">${hit.excerpt}</span>` : '') +
+                `</a></li>`,
+            )
+            .join(''),
+      )
+      .join('');
+    input.setAttribute('aria-expanded', String(n > 0));
+    active = -1;
+    if (n) setActive(0);
+    else input.removeAttribute('aria-activedescendant');
+  }
+
+  let run = 0;
+  async function update() {
+    const q = input.value.trim();
+    const mine = ++run;
+    const { posts, topics, authors } = await loadCatalog();
+    const byUrl = new Map(posts.map((p) => [p.url, p]));
+
+    if (!q) {
+      note.textContent = 'Latest posts';
+      status.textContent = '';
+      render([{ label: '', hits: posts.slice(0, 5).map((p) => ({ href: p.url, title: p.title, meta: metaLine(p) })) }], '');
+      return;
+    }
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const startsWords = (text: string) => {
+      const parts = fold(text).split(/[\s,()-]+/);
+      return words.every((word) => parts.some((part) => part.startsWith(word)));
+    };
+    const authorHits: Hit[] = authors
+      .filter((person) => startsWords(person.name) || startsWords(person.role))
+      .sort((a, b) => Number(startsWords(b.name)) - Number(startsWords(a.name)))
+      .slice(0, 4)
+      .map((person) => ({
+        href: person.url,
+        title: person.name,
+        meta: [person.role, `${pad(person.count)} ${person.count === 1 ? 'post' : 'posts'}`].filter(Boolean).join(' · '),
+      }));
+
+    const t = q.toLowerCase().replace(/^#/, '');
+    const topicHits: Hit[] = topics
+      .filter((topic) => topic.id.includes(t) || topic.name.toLowerCase().includes(t))
+      .slice(0, 3)
+      .map((topic) => ({
+        href: `/?topics=${topic.id}`,
+        title: `#${topic.id}`,
+        meta: `${topic.name} · ${pad(topic.count)} ${topic.count === 1 ? 'post' : 'posts'}`,
+      }));
+
+    let postHits: Hit[] = [];
+    let total = 0;
+    try {
+      const pf = await loadPagefind();
+      const search = await pf.debouncedSearch(q, {}, 120);
+      if (search === null || mine !== run) return;
+      total = search.results.length;
+      const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+      if (mine !== run) return;
+      postHits = data.map((d) => {
+        const page = d.url.split('#')[0];
+        // Point at the section with the most matches when it isn't the top of the post.
+        const best = [...(d.sub_results ?? [])].sort((a, b) => (b.locations?.length ?? 0) - (a.locations?.length ?? 0))[0];
+        const inSection = best && best.url.includes('#');
+        return {
+          href: inSection ? best.url : d.url,
+          title: d.meta.title ?? byUrl.get(page)?.title ?? page,
+          meta: metaLine(byUrl.get(page)),
+          section: inSection ? best.title : undefined,
+          excerpt: (inSection ? best.excerpt : d.excerpt) || undefined,
+        };
+      });
+      note.textContent = '';
+    } catch {
+      if (mine !== run) return;
+      // No index: the dev server, or a copy of the site without dist/pagefind/. Match titles instead.
+      postHits = posts
+        .filter((p) => terms(q).every((term) => `${p.title} ${p.description}`.toLowerCase().includes(term)))
+        .slice(0, 8)
+        .map((p) => ({ href: p.url, title: p.title, meta: metaLine(p), excerpt: highlight(p.description, q) }));
+      total = postHits.length;
+      note.textContent = 'Full-text search runs on the built site. Matching titles and summaries here.';
+    }
+
+    render(
+      [
+        { label: 'Authors', hits: authorHits },
+        { label: 'Topics', hits: topicHits },
+        { label: 'Posts', hits: postHits },
+      ],
+      q,
+    );
+    const shown = postHits.length;
+    status.textContent = total
+      ? `${total} ${total === 1 ? 'post' : 'posts'}${total > shown ? `, top ${shown}` : ''}`
+      : topicHits.length || authorHits.length
+        ? ''
+        : 'No posts match';
+  }
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    update();
+    loadPagefind().catch(() => {});
+  }
+
+  for (const button of document.querySelectorAll('[data-search-open]')) {
+    button.addEventListener('click', open);
+    // Start loading the index as soon as a reader shows interest.
+    button.addEventListener('pointerenter', () => {
+      loadCatalog();
+      loadPagefind().catch(() => {});
+    });
+  }
+  dialog.querySelector('[data-search-close]')!.addEventListener('click', () => dialog.close());
+  // A click on the backdrop lands on the dialog element itself.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    input.value = '';
+    list.innerHTML = '';
+  });
+
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(active + (event.key === 'ArrowDown' ? 1 : -1));
+    } else if (event.key === 'Enter') {
+      const link = options()[Math.max(active, 0)]?.querySelector('a');
+      if (!link) return;
+      event.preventDefault();
+      if (event.metaKey || event.ctrlKey) window.open(link.href, '_blank', 'noopener');
+      else location.href = link.href;
+    }
+  });
+  list.addEventListener('pointermove', (event) => {
+    const option = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
+    if (option) setActive(options().indexOf(option));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+      return;
+    }
+    const target = event.target as HTMLElement;
+    const typing = target.closest('input, textarea, select, [contenteditable="true"]');
+    if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      open();
+    }
+  });
+</script>

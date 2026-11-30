@@ -3,6 +3,8 @@
 //
 //   npm run import:konghq -- https://konghq.com/blog/engineering/<slug> [--tags a,b,c] [--force]
 //
+// --tags takes topic ids from src/data/topics.json. Without it, the post keeps only the
+// konghq.com tags that match a topic id.
 // konghq.com is a Next.js site backed by Payload CMS, and every post page embeds
 // its CMS document in __NEXT_DATA__. This script reads that JSON instead of
 // scraping the rendered HTML. Post bodies come in three shapes: raw Markdown
@@ -14,12 +16,13 @@
 // JSON also carries fields such as email addresses, which must never be copied.
 //
 // After importing, an editor still needs to: rewrite `description` as a plain
-// one-line summary, pick topic tags, check code-block languages, and confirm the
+// one-line summary, pick its topics, check code-block languages, and confirm the
 // date and byline against the original.
 
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { parseTopics, topicList } from './topics.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'src/content/posts');
@@ -37,6 +40,12 @@ const { values: opts, positionals } = parseArgs({
 const sourceUrl = positionals[0];
 if (!sourceUrl || !/^https:\/\/konghq\.com\/blog\//.test(sourceUrl)) {
   console.error('Usage: npm run import:konghq -- https://konghq.com/blog/<category>/<slug> [--tags a,b] [--force]');
+  process.exit(1);
+}
+
+const topics = parseTopics(opts.tags);
+if (topics.unknown.length) {
+  console.error(`Not a topic: ${topics.unknown.join(', ')}. Use ids from src/data/topics.json:\n${topicList()}`);
   process.exit(1);
 }
 
@@ -300,9 +309,12 @@ for (const a of page.authors ?? []) {
 // ---------------------------------------------------------------- write the post
 
 const description = (page.meta?.description ?? '').replace(/\s+/g, ' ').trim();
-const tags = opts.tags
-  ? opts.tags.split(',').map((t) => t.trim()).filter(Boolean)
-  : (page.tags ?? []).map((t) => t.slug ?? t.title.toLowerCase().replace(/\s+/g, '-'));
+// Newer CMS posts store tags as objects; older ones as plain strings.
+const cmsTags = (page.tags ?? []).map((t) => (typeof t === 'string' ? t : (t.slug ?? t.title.toLowerCase().replace(/\s+/g, '-'))));
+const tags = (opts.tags ? topics.known : parseTopics(cmsTags.join(',')).known).slice(0, 4);
+if (!tags.length) {
+  warn(`no topics yet: pick one to four from src/data/topics.json${cmsTags.length ? ` (konghq.com tags: ${cmsTags.join(', ')})` : ''}`);
+}
 
 const frontmatter = [
   '---',
@@ -310,7 +322,7 @@ const frontmatter = [
   `description: ${yamlString(description)} # TODO: rewrite as a plain one-line summary`,
   `date: ${page.publishedAt.slice(0, 10)}`,
   `authors: [${authorIds.join(', ')}]`,
-  `tags: [${tags.join(', ')}]`,
+  `tags: [${tags.join(', ')}]${tags.length ? '' : ' # TODO: one to four topics from src/data/topics.json'}`,
   'origin:',
   `  url: ${sourceUrl.replace(/\/$/, '')}`,
   '---',

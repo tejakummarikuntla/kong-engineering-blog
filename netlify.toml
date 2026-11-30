@@ -21,6 +21,9 @@
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), browsing-topics=()"
     # The rest of the policy is a <meta> tag on each page, with script hashes computed at build time.
     Content-Security-Policy = "frame-ancestors 'none'"
+    # Pages are HTML or Markdown depending on the Accept header
+    # (netlify/edge-functions/markdown-for-agents.js), so caches must key on it.
+    Vary = "Accept"
 
 [[headers]]
   for = "/_astro/*"
@@ -31,3 +34,34 @@
   for = "/*.md"
   [headers.values]
     Content-Type = "text/markdown; charset=utf-8"
+
+# V1 filed posts under tags. Each old tag page moves to the topic that replaced it.
+[[redirects]]
+  from = "/tags/supply-chain"
+  to = "/topics/security/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/incident-report"
+  to = "/topics/incidents/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/rate-limiting"
+  to = "/topics/algorithms/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/testing"
+  to = "/topics/ci/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/ai-agents"
+  to = "/topics/ai/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/*"
+  to = "/topics/:splat"
+  status = 301

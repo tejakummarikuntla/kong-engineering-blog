@@ -1,0 +1,116 @@
+---
+// The Agent view: the page's Markdown version, shown in place of the designed page when the
+// header toggle is on Agent. It's fetched only when the view is opened.
+interface Props {
+  /** The page's Markdown version. Pages without one show /llms.txt instead. */
+  markdownUrl?: string;
+}
+
+const { markdownUrl } = Astro.props;
+const src = markdownUrl ?? '/llms.txt';
+---
+
+<section class="agent-view" aria-label="Agent view" data-agent-view data-src={src}>
+  <div class="wrap">
+    <div class="agent-frame">
+      <div class="agent-bar">
+        <span class="agent-dot" aria-hidden="true"></span>
+        <span class="label">Agent view</span>
+        <code class="agent-file">{src}</code>
+        <span class="agent-size" data-agent-size></span>
+        <span class="agent-actions">
+          <button type="button" class="agent-btn" data-agent-copy>Copy</button>
+          <a class="agent-btn" href={src} target="_blank">Raw <span aria-hidden="true">↗</span></a>
+          <a class="agent-btn" href="/llms.txt" target="_blank">llms.txt <span aria-hidden="true">↗</span></a>
+        </span>
+      </div>
+      <p class="agent-hint">
+        This page as Markdown, with its metadata up front. Agents can fetch it at <code>{src}</code>,
+        request any page with <code>Accept: text/markdown</code>, or start from <code>/llms.txt</code>.
+      </p>
+      <pre class="agent-doc" data-agent-doc><code><span class="ln">Loading {src}…</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { copyText } from '../lib/clipboard';
+
+  const view = document.querySelector<HTMLElement>('[data-agent-view]');
+  if (view) {
+    const src = view.dataset.src!;
+    const doc = view.querySelector<HTMLElement>('[data-agent-doc]')!;
+    const size = view.querySelector<HTMLElement>('[data-agent-size]')!;
+    let text: string | null = null;
+    let loading: Promise<void> | null = null;
+
+    const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const inline = (line: string) =>
+      escape(line)
+        .replace(/`([^`]+)`/g, '<span class="md-code">`$1`</span>')
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '[<span class="md-link">$1</span>](<span class="md-url">$2</span>)')
+        .replace(/\*\*([^*]+)\*\*/g, '<span class="md-strong">**$1**</span>')
+        .replace(/^(\s*)([-*]|\d+\.)\s/, '$1<span class="md-li">$2</span> ');
+
+    // A light, line-based highlighter: frontmatter keys, headings, code fences, links and lists.
+    function render(lines: string[]) {
+      let inFrontmatter = lines[0] === '---';
+      let inFence = false;
+      doc.innerHTML = `<code>${lines
+        .map((line, i) => {
+          let kind = '';
+          let html = '';
+          if (inFrontmatter) {
+            kind = 'md-meta';
+            html = escape(line).replace(/^([\w-]+):/, '<span class="md-key">$1</span>:');
+            if (i > 0 && line === '---') inFrontmatter = false;
+          } else if (/^\s*(```|~~~)/.test(line)) {
+            kind = 'md-fence';
+            html = escape(line);
+            inFence = !inFence;
+          } else if (inFence) {
+            kind = 'md-pre';
+            html = escape(line);
+          } else if (/^#{1,6}\s/.test(line)) {
+            kind = 'md-h';
+            html = escape(line);
+          } else {
+            html = inline(line);
+          }
+          return `<span class="ln${kind ? ` ${kind}` : ''}">${html || ' '}</span>`;
+        })
+        .join('')}</code>`;
+    }
+
+    function load() {
+      loading ??= (async () => {
+        try {
+          const res = await fetch(src);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          text = await res.text();
+          const lines = text.replace(/\n$/, '').split('\n');
+          render(lines);
+          size.textContent = `${(new Blob([text]).size / 1024).toFixed(1)} KB · ${lines.length} lines`;
+        } catch {
+          doc.innerHTML = `<code><span class="ln">Couldn't load ${escape(src)}.</span></code>`;
+        }
+      })();
+      return loading;
+    }
+
+    const isAgent = () => document.documentElement.dataset.mode === 'agent';
+    if (isAgent()) load();
+    document.addEventListener('modechange', () => {
+      if (!isAgent()) return;
+      load();
+      window.scrollTo({ top: 0 });
+    });
+
+    view.querySelector<HTMLButtonElement>('[data-agent-copy]')?.addEventListener('click', async (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const ok = await copyText(load().then(() => text ?? ''));
+      button.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(() => (button.textContent = 'Copy'), 1600);
+    });
+  }
+</script>

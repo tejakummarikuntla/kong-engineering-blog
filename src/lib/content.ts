@@ -1,4 +1,5 @@
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import topicsData from '../data/topics.json';
 
 export type Post = CollectionEntry<'posts'>;
 export type Author = CollectionEntry<'authors'>;
@@ -7,6 +8,25 @@ export type Author = CollectionEntry<'authors'>;
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** Posts per page of the home page list; /page/2/ and on hold the rest. */
+export const PAGE_SIZE = 8;
+
+export function pageCount(posts: Post[]): number {
+  return Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+}
+
+/** The posts on a page of the list, counting from 1. */
+export function pagePosts(posts: Post[], page: number): Post[] {
+  return posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+}
+
+export const pageUrl = (page: number) => (page === 1 ? '/' : `/page/${page}/`);
+
+/** Posts pinned to the home page, newest first, at most three. */
+export function featuredPosts(posts: Post[]): Post[] {
+  return posts.filter((post) => post.data.featured).slice(0, 3);
 }
 
 export async function getPostAuthors(post: Post): Promise<Author[]> {
@@ -38,8 +58,29 @@ export function longDate(date: Date): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-export function tagSlug(tag: string): string {
-  return tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export type Topic = { id: string; name: string; description: string };
+export const TOPICS: Topic[] = topicsData;
+
+export function topicById(id: string): Topic {
+  const topic = TOPICS.find((t) => t.id === id);
+  if (!topic) throw new Error(`Unknown topic "${id}": add it to src/data/topics.json`);
+  return topic;
+}
+
+/** Topics that have at least one post, with their counts: most-used first, then by name. */
+export function topicCounts(posts: Post[]): (Topic & { count: number })[] {
+  return TOPICS.map((topic) => ({ ...topic, count: posts.filter((p) => p.data.tags.includes(topic.id)).length }))
+    .filter((topic) => topic.count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/**
+ * Every page has a Markdown version next to it: /x/ is at /x.md, and the home page is at
+ * /index.md. The agent view, rel="alternate" links and the Netlify edge function share this.
+ */
+export function markdownPath(pathname: string): string {
+  const path = pathname.replace(/\/+$/, '');
+  return path ? `${path}.md` : '/index.md';
 }
 
 export function joinNames(names: string[]): string {

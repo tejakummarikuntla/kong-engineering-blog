@@ -1,0 +1,8 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# The title is Kong's CMS entry as it stands. The GitHub profile names no employer; its Kong pull requests run to May 2026.
+name: "Hiroshi Fukada"
+title: "Data Team"
+avatar: ./hiroshi-fukada.jpg
+bio: "Hiroshi works on Konnect Analytics as part of Kong's data team."
+links:
+  - { label: GitHub, url: "https://github.com/hfukada" }

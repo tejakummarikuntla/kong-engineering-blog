@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts, topicCounts, type Post, type Topic } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return topicCounts(posts).map((topic) => ({
+    params: { topic: topic.id },
+    props: { topic, posts: posts.filter((post) => post.data.tags.includes(topic.id)) },
+  }));
+}
+
+interface Props {
+  topic: Topic;
+  posts: Post[];
+}
+
+const { topic, posts } = Astro.props;
+---
+
+<Base title={`#${topic.id}`} description={`${topic.name}: ${topic.description}`} markdownUrl={`/topics/${topic.id}.md`}>
+  <section class="wrap page-head">
+    <p class="label"><a href="/topics/">Topics</a></p>
+    <h1 class="topic-title"><span class="hash" aria-hidden="true">#</span>{topic.id}</h1>
+    <p><strong>{topic.name}.</strong> {topic.description}</p>
+  </section>
+  <section class="wrap index" aria-label={`Posts in ${topic.name}`}>
+    <h2 class="year tick">{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'post' : 'posts'}</h2>
+    <PostList posts={posts} byYear={false} currentTopic={topic.id} />
+  </section>
+</Base>

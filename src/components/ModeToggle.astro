@@ -1,0 +1,41 @@
+<div class="mode-toggle" role="group" aria-label="View for">
+  <button type="button" data-mode-choice="human" aria-pressed="true" title="Human view: the designed page">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.75"></circle><path d="M2.75 14c.6-2.9 2.6-4.5 5.25-4.5s4.65 1.6 5.25 4.5"></path></svg>
+    <span>Human</span>
+  </button>
+  <button type="button" data-mode-choice="agent" aria-pressed="false" title="Agent view: the page as Markdown">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"></rect><path d="m4.5 6.25 2 1.75-2 1.75M8.25 10h3"></path></svg>
+    <span>Agent</span>
+  </button>
+</div>
+
+<script>
+  // "human" is the designed page. "agent" swaps the content for the page's Markdown version
+  // (see AgentView.astro). The choice is remembered; ?mode=agent opens one page that way.
+  type Mode = 'human' | 'agent';
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-mode-choice]')];
+
+  function sync() {
+    const mode = root.dataset.mode === 'agent' ? 'agent' : 'human';
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.modeChoice === mode));
+  }
+
+  function choose(mode: Mode) {
+    if (mode === 'agent') root.dataset.mode = 'agent';
+    else delete root.dataset.mode;
+    try {
+      localStorage.setItem('mode', mode);
+    } catch {}
+    const url = new URL(location.href);
+    if (url.searchParams.has('mode')) {
+      url.searchParams.delete('mode');
+      history.replaceState(null, '', url);
+    }
+    sync();
+    document.dispatchEvent(new CustomEvent('modechange', { detail: mode }));
+  }
+
+  for (const button of buttons) button.addEventListener('click', () => choose(button.dataset.modeChoice as Mode));
+  sync();
+</script>

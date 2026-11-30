@@ -4,7 +4,7 @@ editorNote: "Moved from konghq.com/blog. On the move we removed product promotio
 description: "Leaky bucket, fixed window, sliding log and sliding window compared, and how to keep counters accurate across a cluster without taking a lock on every request."
 date: 2021-01-15
 authors: [guanlan-dai]
-tags: [rate-limiting, algorithms]
+tags: [algorithms, distributed-systems]
 origin:
   url: https://konghq.com/blog/engineering/how-to-design-a-scalable-rate-limiting-algorithm
 ---

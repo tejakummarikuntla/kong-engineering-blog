@@ -1,0 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+name: "Maksym Portianoi"
+title: "Software Engineer (Core UI)"
+avatar: ./maksym-portianoi.jpeg
+bio: "Maksym works on Kong's Core UI team on Kongponents, Kong's open-source Vue component library, and the design tokens behind Konnect's design system."
+links:
+  - { label: GitHub, url: "https://github.com/portikM" }

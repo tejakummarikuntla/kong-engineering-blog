@@ -12,6 +12,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseTopics } from './topics.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const slug = process.argv[2]?.replace(/\/$/, '');
@@ -35,7 +36,7 @@ const review = [];
 
 // ---------------------------------------------------------------- frontmatter
 
-const field = (key) => fm?.[1].match(new RegExp(`^${key}:\\s*(.*)$`, 'm'))?.[1].trim() ?? '';
+const field = (key) => fm?.[1].match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))?.[1].trim() ?? '';
 const description = field('description').replace(/\s+#.*$/, '').replace(/^"(.*)"$/, '$1');
 if (!description) fix.push('frontmatter: `description` is empty. Write one or two plain sentences on what the reader learns.');
 else if (description.length > 240) fix.push(`frontmatter: \`description\` is ${description.length} characters; 240 at most.`);
@@ -46,7 +47,15 @@ for (const id of authors.filter((a) => a !== 'your-author-id')) {
 }
 if (/\bTODO\b/.test(fm?.[1] ?? '')) fix.push('frontmatter: a TODO is still there. Finish that field and delete the comment.');
 if (field('draft') === 'true') fix.push('frontmatter: remove `draft: true`, or the deploy preview won\'t show the post.');
-if (/^\[\s*\]$/.test(field('tags') || '[]')) review.push('frontmatter: no tags. Add one to four lowercase topics, reusing existing tags where they fit.');
+// Tags are topic ids from src/data/topics.json, written [a, b] or as a YAML list.
+const tagBlock = fm?.[1].match(/^tags:\s*\n((?:[ \t]+-.*\n?)+)/m)?.[1] ?? '';
+const tags = parseTopics(field('tags').replace(/\s+#.*$/, '') || tagBlock.replace(/^[ \t]+-[ \t]*/gm, '').split('\n').join(','));
+if (tags.unknown.length) {
+  fix.push(`frontmatter: not a topic: ${tags.unknown.join(', ')}. Use ids from src/data/topics.json, or add a topic there if none fits.`);
+}
+const topicCount = tags.known.length + tags.unknown.length;
+if (!topicCount) fix.push('frontmatter: no topics. Set `tags` to one to four ids from src/data/topics.json.');
+else if (topicCount > 4) fix.push(`frontmatter: ${topicCount} topics; four at most. Keep the ones a reader would browse for.`);
 
 // ---------------------------------------------------------------- body
 

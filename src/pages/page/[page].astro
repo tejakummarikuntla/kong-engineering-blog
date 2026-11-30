@@ -1,0 +1,35 @@
+---
+// Pages 2 and on of the post list. Page 1 is the home page.
+import Base from '../../layouts/Base.astro';
+import PostIndex from '../../components/PostIndex.astro';
+import { getPosts, pageCount, pagePosts, topicCounts, type Post } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const lastPage = pageCount(posts);
+  const topics = topicCounts(posts).map(({ id, name, count }) => ({ id, name, count }));
+  return Array.from({ length: lastPage - 1 }, (_, i) => i + 2).map((page) => ({
+    params: { page: String(page) },
+    props: { posts: pagePosts(posts, page), page, lastPage, topics },
+  }));
+}
+
+interface Props {
+  posts: Post[];
+  page: number;
+  lastPage: number;
+  topics: { id: string; name: string; count: number }[];
+}
+
+const { posts, page, lastPage, topics } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<Base title={`All posts, page ${page}`} description={`Kong Engineering posts, page ${page} of ${lastPage}, newest first.`} markdownUrl={`/page/${page}.md`}>
+  <section class="wrap page-head">
+    <p class="label"><a href="/">Kong Engineering</a></p>
+    <h1>All posts</h1>
+    <p>Page <span class="mono">{pad(page)}</span> of <span class="mono">{pad(lastPage)}</span>, newest first.</p>
+  </section>
+  <PostIndex posts={posts} page={page} lastPage={lastPage} topics={topics} />
+</Base>

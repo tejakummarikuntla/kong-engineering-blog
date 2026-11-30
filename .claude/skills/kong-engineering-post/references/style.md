@@ -39,7 +39,8 @@ Release announcements, feature tours and "what is X" explainers belong on konghq
 | `description` | One or two plain sentences, at most 240 characters. Name the system, the problem and the outcome. No "Learn how", "In this post" or "Discover". |
 | `date` | Publication date, `YYYY-MM-DD`. A moved post keeps the date it first appeared. |
 | `authors` | Ids from `src/content/authors/`. The first author is the lead. |
-| `tags` | One to four lowercase, hyphenated topics, such as `luajit`, `ci` or `supply-chain`. Reuse existing tags. |
+| `tags` | One to four topic ids from `src/data/topics.json`, such as `luajit`, `ci` or `security`. Add a topic there only when none fits. |
+| `featured` | Leave it out. Pinning a post to the home page is an editor's call, made in the pull request; two or three posts at a time. |
 | `editorNote` | Only when substance changed on a move. Say what changed, for example "We removed product promotions and fixed a missing quote in the first curl command." |
 | `origin.url` | Set for a post moved from another site; it's the address the redirect will point from. |
 | `updated` | The date of a correction. Mention the correction in the text. |

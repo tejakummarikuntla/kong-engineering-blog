@@ -1,0 +1,55 @@
+---
+// Newer and older links with page numbers. Long runs collapse to the first, last and
+// nearby pages.
+import { pageUrl } from '../lib/content';
+
+interface Props {
+  page: number;
+  lastPage: number;
+}
+
+const { page, lastPage } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const shown = [...new Set([1, page - 1, page, page + 1, lastPage])].filter((n) => n >= 1 && n <= lastPage).sort((a, b) => a - b);
+const items = shown.flatMap((n, i) => (i > 0 && n - shown[i - 1] > 1 ? ['gap', n] : [n]));
+---
+
+{
+  lastPage > 1 && (
+    <nav class="pagination" aria-label="Pages of posts">
+      {page > 1 ? (
+        <a class="page-step" href={pageUrl(page - 1)} rel="prev">
+          <span aria-hidden="true">←</span> Newer
+        </a>
+      ) : (
+        <span class="page-step" aria-hidden="true">
+          <span>←</span> Newer
+        </span>
+      )}
+      <ol class="page-numbers">
+        {items.map((item) =>
+          item === 'gap' ? (
+            <li class="page-gap" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a href={pageUrl(item as number)} aria-current={item === page ? 'page' : undefined} aria-label={`Page ${item}`}>
+                {pad(item as number)}
+              </a>
+            </li>
+          ),
+        )}
+      </ol>
+      {page < lastPage ? (
+        <a class="page-step" href={pageUrl(page + 1)} rel="next">
+          Older <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span class="page-step" aria-hidden="true">
+          Older <span>→</span>
+        </span>
+      )}
+    </nav>
+  )
+}

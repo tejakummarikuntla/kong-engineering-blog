@@ -3,12 +3,14 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Avatar from '../components/Avatar.astro';
 import Toc from '../components/Toc.astro';
-import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, roleOf, type Post } from '../lib/content';
+import TopicChips from '../components/TopicChips.astro';
+import PageActions from '../components/PageActions.astro';
+import { getPosts, getPostAuthors, readingMinutes, isoDate, roleOf, topicById, type Post } from '../lib/content';
 import { SITE } from '../site';
 
 export async function getStaticPaths() {
   // Post folders become top-level URLs, so they can't reuse a site page's name.
-  const reserved = new Set(['authors', 'tags', 'about', 'og', '404']);
+  const reserved = new Set(['authors', 'topics', 'tags', 'about', 'og', 'index', 'page', 'posts', '404']);
   const posts = await getPosts();
   return posts.map((post, i) => {
     if (reserved.has(post.id)) throw new Error(`Post folder "${post.id}" clashes with a site page. Rename the folder.`);
@@ -40,8 +42,9 @@ const jsonLd = {
   dateModified: (post.data.updated ?? post.data.date).toISOString(),
   url: url.href,
   mainEntityOfPage: url.href,
+  ...(post.data.origin && { isBasedOn: post.data.origin.url }),
   image: new URL(`/og/${post.id}.png`, Astro.site).href,
-  keywords: post.data.tags.join(', '),
+  keywords: post.data.tags.map((id) => topicById(id).name).join(', '),
   author: authors.map((a) => ({
     '@type': 'Person',
     name: a.data.name,
@@ -61,27 +64,21 @@ const jsonLd = {
   modified={post.data.updated}
   authorNames={authors.map((a) => a.data.name)}
   markdownUrl={markdownUrl}
+  canonicalUrl={post.data.origin?.url}
   jsonLd={jsonLd}
 >
   <article class="wrap post-layout">
     <aside class="toc-rail">{showToc && <Toc headings={tocHeadings} />}</aside>
 
-    <div class="post-main">
+    <div class="post-main" data-pagefind-body>
       <header class="post-header">
-        {
-          post.data.tags.length > 0 && (
-            <ul class="tags" aria-label="Tags">
-              {post.data.tags.map((tag) => (
-                <li>
-                  <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
+        <div class="post-topline" data-pagefind-ignore>
+          <TopicChips ids={post.data.tags} />
+          <PageActions markdownUrl={markdownUrl} title={post.data.title} />
+        </div>
         <h1>{post.data.title}</h1>
         <p class="dek">{post.data.description}</p>
-        <div class="byline">
+        <div class="byline" data-pagefind-ignore>
           <span class="faces">{authors.map((author) => <Avatar author={author} size={34} loading="eager" />)}</span>
           <span>
             By{' '}
@@ -95,7 +92,7 @@ const jsonLd = {
             }
           </span>
         </div>
-        <dl class="spec tick">
+        <dl class="spec tick" data-pagefind-ignore>
           <div>
             <dt class="label">Published</dt>
             <dd><time datetime={post.data.date.toISOString()}>{isoDate(post.data.date)}</time></dd>
@@ -114,6 +111,18 @@ const jsonLd = {
             <dt class="label">Reading time</dt>
             <dd>{minutes} min</dd>
           </div>
+          {
+            post.data.origin && (
+              <div>
+                <dt class="label">Originally published</dt>
+                <dd>
+                  <a href={post.data.origin.url} rel="noopener">
+                    {new URL(post.data.origin.url).hostname.replace(/^www\./, '')} <span aria-hidden="true">↗</span>
+                  </a>
+                </dd>
+              </div>
+            )
+          }
         </dl>
       </header>
 
@@ -128,7 +137,7 @@ const jsonLd = {
 
       {
         showToc && (
-          <details class="toc-inline">
+          <details class="toc-inline" data-pagefind-ignore>
             <summary class="label">On this page</summary>
             <Toc headings={tocHeadings} />
           </details>
@@ -139,7 +148,7 @@ const jsonLd = {
         <Content />
       </div>
 
-      <footer class="post-end tick">
+      <footer class="post-end tick" data-pagefind-ignore>
         <h2 class="label">Written by</h2>
         <ul class="author-cards">
           {
@@ -163,7 +172,7 @@ const jsonLd = {
 
       {
         (older || newer) && (
-          <nav class="pager" aria-label="More posts">
+          <nav class="pager" aria-label="More posts" data-pagefind-ignore>
             {older && (
               <a class="prev" href={`/${older.id}/`}>
                 <span class="label">← Older</span>

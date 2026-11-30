@@ -1,0 +1,41 @@
+---
+import { topicById } from '../lib/content';
+
+interface Props {
+  ids: string[];
+  /** A topic to highlight, such as the one a topic page lists. It goes first. */
+  current?: string;
+  /** Show this many topics and a "+N" button for the rest, so the list stays on one line. */
+  max?: number;
+}
+
+const { ids, current, max = Infinity } = Astro.props;
+const ordered = current && ids.includes(current) ? [current, ...ids.filter((id) => id !== current)] : ids;
+const extra = Math.max(0, ordered.length - max);
+---
+
+<ul class="topic-chips" aria-label="Topics" data-chips>
+  {
+    ordered.map((id, i) => (
+      <li hidden={i >= max} data-chip-extra={i >= max ? '' : undefined}>
+        <a class:list={['topic-chip', { 'is-match': id === current }]} href={`/topics/${id}/`} data-topic={id} title={topicById(id).name}>
+          <span aria-hidden="true">#</span>
+          {id}
+        </a>
+      </li>
+    ))
+  }
+  {
+    extra > 0 && (
+      <li>
+        <button type="button" class="chip-more" aria-expanded="false" aria-label={`Show ${extra} more ${extra === 1 ? 'topic' : 'topics'}`} data-chips-more>
+          +{extra}
+        </button>
+      </li>
+    )
+  }
+</ul>
+
+<script>
+  import '../lib/chips';
+</script>

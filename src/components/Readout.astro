@@ -1,0 +1,84 @@
+---
+// The numbers under the home page headline. They count up once on load. "infinity" draws an
+// infinity sign instead, with a faint shade that travels slowly around the loop.
+interface Props {
+  stats: { value: number | 'infinity'; label: string }[];
+}
+
+const { stats } = Astro.props;
+const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
+
+// Gerono's lemniscate, x = cos t and y = sin t cos t: the figure eight of a typeset ∞.
+const loop = Array.from({ length: 97 }, (_, i) => {
+  const t = (i / 96) * 2 * Math.PI;
+  return `${Math.cos(t).toFixed(3)} ${(Math.sin(t) * Math.cos(t)).toFixed(3)}`;
+});
+const infinity = `M ${loop.join(' L ')} Z`;
+---
+
+<dl class="readout">
+  {
+    stats.map(({ value, label }) => (
+      <div>
+        <dt>{label}</dt>
+        {value === 'infinity' ? (
+          <dd>
+            <svg class="infinity" viewBox="-1.12 -0.62 2.24 1.24" role="img" aria-label="Infinite">
+              <path d={infinity} pathLength="100" />
+              <path class="infinity-shade" d={infinity} pathLength="100" />
+            </svg>
+          </dd>
+        ) : (
+          <dd data-count={value}>{format(value)}</dd>
+        )}
+      </div>
+    ))
+  }
+</dl>
+
+<script>
+  const numbers = [...document.querySelectorAll<HTMLElement>('.readout [data-count]')];
+  const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
+  if (numbers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const targets = numbers.map((el) => Number(el.dataset.count));
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      numbers.forEach((el, i) => (el.textContent = format(Math.round(targets[i] * eased))));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
+<style>
+  .infinity {
+    display: inline-block;
+    width: 1.3em;
+    height: 0.72em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 0.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* A short, slightly lighter stretch of the line goes once around every 20 seconds. */
+  .infinity-shade {
+    stroke: var(--muted);
+    stroke-dasharray: 16 84;
+    opacity: 0.55;
+    animation: infinity-shade 20s linear infinite;
+  }
+  @keyframes infinity-shade {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .infinity-shade {
+      display: none;
+    }
+  }
+</style>

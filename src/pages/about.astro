@@ -1,60 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+// The prose lives in Markdown so /about.md can serve the same text to agents.
+import * as about from '../data/about.md';
 ---
 
-<Base title="About" description="What Kong Engineering is, who writes it and the rules it follows.">
+<Base title="About" description="What Kong Engineering is, who writes it and the rules it follows." markdownUrl="/about.md">
   <section class="wrap page-head">
     <p class="label">About</p>
     <h1>What this is</h1>
   </section>
   <div class="wrap">
     <div class="prose">
-      <p>
-        Kong Engineering is written by the people who build Kong. We share how our systems work, what broke, what we
-        measured and what we learned, including the parts that didn't go well. Every post carries the names of the
-        engineers who wrote it. There are no product pitches, gated downloads or sign-up forms here. When a post
-        mentions a Kong product, it's because the story needs it.
-      </p>
-
-      <h2 id="ground-rules">Ground rules</h2>
-      <ul>
-        <li>Engineers write the posts and sign them with their own names.</li>
-        <li>
-          Someone who didn't write a post reviews it for technical accuracy. Code runs as shown, and numbers say how
-          they were measured: hardware, versions and configuration.
-        </li>
-        <li>When a post is corrected, it shows the date of the change.</li>
-        <li>
-          The site runs no trackers or ads and sets no cookies. Its Content-Security-Policy blocks scripts and frames from
-          other sites.
-        </li>
-        <li>
-          The RSS feed carries every post in full. Each post is also available as Markdown at the same address with
-          <code>.md</code> on the end, and <a href="/llms.txt">/llms.txt</a> lists them all.
-        </li>
-      </ul>
-
-      <h2 id="how-a-post-gets-here">How a post gets here</h2>
-      <p>
-        Each post is a Markdown file in a Git repository. The author opens a pull request. A reviewer from the same
-        area checks the technical content, and an editor edits for clarity and runs the release checklist:
-        no customer names or data without approval, no unreleased roadmap or internal hostnames, Security review for
-        incidents and vulnerabilities, and benchmarks that list their setup and link to their scripts. Merging the pull
-        request publishes the post.
-      </p>
-
-      <h2 id="moved-posts">Posts moved from konghq.com</h2>
-      <p>
-        Some posts first appeared on the konghq.com blog. A moved post keeps its original date and authors, and carries
-        an editor's note when anything changed on the move.
-      </p>
-
-      <h2 id="colophon">Colophon</h2>
-      <p>
-        Built with Astro as static pages. Set in Funnel Sans and Roboto Mono, the Kong brand typefaces. The colours are
-        the Kong palette, Navy Green, Electric Lime and the Bay greys, with lime kept for highlights so the page stays
-        quiet while you read.
-      </p>
+      <about.Content />
     </div>
   </div>
 </Base>

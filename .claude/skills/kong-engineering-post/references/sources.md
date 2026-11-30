@@ -31,7 +31,7 @@ Every path ends with a Markdown file that `npm run import:md` can take, except k
 ## konghq.com/blog URL
 
 ```bash
-npm run import:konghq -- https://konghq.com/blog/<category>/<slug> --tags a,b
+npm run import:konghq -- https://konghq.com/blog/<category>/<slug> --tags a,b   # topic ids from src/data/topics.json
 ```
 
 The importer reads the CMS document embedded in the page instead of scraping the HTML. It converts Markdown, rich-text, image, code and video blocks, and downloads the images. It drops the calls to action that konghq.com inserts, and adds an author file for each new author, with name, job title and headshot only. After it runs:

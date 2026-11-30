@@ -1,0 +1,50 @@
+---
+// The topic filter beside the post list: find a topic by name, tick one or more, and the
+// list shows every post in any of them. PostIndex.astro does the filtering. Without
+// JavaScript, "Browse all topics" still leads to a page per topic.
+interface Props {
+  topics: { id: string; name: string; count: number }[];
+}
+
+const { topics } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<aside class="topic-sidebar" aria-label="Filter posts by topic" data-topic-sidebar>
+  <button type="button" class="sidebar-toggle" aria-expanded="false" aria-controls="topic-panel" data-sidebar-toggle>
+    <span>Filter by topic</span>
+    <span class="sidebar-count" data-selected-count></span>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4"></path></svg>
+  </button>
+  <div class="topic-panel" id="topic-panel">
+    <div class="panel-head">
+      <p class="label" id="topics-label">Topics</p>
+      <button type="button" class="panel-clear" data-topics-clear hidden>Clear</button>
+    </div>
+    <label class="find-box">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"></circle><path d="m10.25 10.25 3.25 3.25"></path></svg>
+      <input type="text" placeholder="Find a topic" aria-label="Find a topic" autocomplete="off" spellcheck="false" data-topic-find />
+    </label>
+    <ul class="topic-options" aria-labelledby="topics-label" data-topic-options>
+      {
+        topics.map((topic) => (
+          <li data-topic-option={topic.id} data-name={topic.name.toLowerCase()}>
+            <label title={topic.name}>
+              <input type="checkbox" value={topic.id} data-topic-check />
+              <span class="option-name">
+                <span aria-hidden="true">#</span>
+                {topic.id}
+              </span>
+              <span class="option-count" aria-hidden="true">
+                {pad(topic.count)}
+              </span>
+              <span class="visually-hidden">, {topic.count} {topic.count === 1 ? 'post' : 'posts'}</span>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="topic-none" data-topic-none hidden>No topic matches.</p>
+    <a class="filter-more" href="/topics/">Browse all topics <span aria-hidden="true">→</span></a>
+  </div>
+</aside>
