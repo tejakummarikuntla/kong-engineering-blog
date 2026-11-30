@@ -35,11 +35,11 @@ const groups = byYear
               </h3>
               <p class="dek" id={`dek-${post.id}`} data-dek>
                 {post.data.description}
+                <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`dek-${post.id}`} data-dek-toggle hidden>
+                  <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
+                  <span data-dek-label>more</span>
+                </button>
               </p>
-              <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`dek-${post.id}`} data-dek-toggle hidden>
-                <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
-                <span data-dek-label>more</span>
-              </button>
               <div class="meta-row">
                 <p class="meta">
                   {authors.map((author, i) => (

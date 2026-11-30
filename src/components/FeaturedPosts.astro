@@ -32,11 +32,11 @@ const cards = await Promise.all(
             </h3>
             <p class="featured-dek" id={`featured-dek-${post.id}`} data-dek>
               {post.data.description}
+              <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`featured-dek-${post.id}`} data-dek-toggle hidden>
+                <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
+                <span data-dek-label>more</span>
+              </button>
             </p>
-            <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`featured-dek-${post.id}`} data-dek-toggle hidden>
-              <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
-              <span data-dek-label>more</span>
-            </button>
             <div class="featured-foot">
               <p class="featured-by" title={joinNames(authors.map((author) => author.data.name))}>
                 {joinNames(authors.map((author) => author.data.name))}

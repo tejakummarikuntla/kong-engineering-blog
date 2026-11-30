@@ -86,9 +86,9 @@ const { posts, page, lastPage, topics } = Astro.props;
         `<li class="post-item" data-topics="${escape(post.topics.join(' '))}">` +
         `<time datetime="${post.date}">${post.date}</time><div>` +
         `<h3><a href="${escape(post.url)}">${escape(post.title)}</a></h3>` +
-        `<p class="dek" id="${escape(dek)}" data-dek>${escape(post.description)}</p>` +
+        `<p class="dek" id="${escape(dek)}" data-dek>${escape(post.description)}` +
         `<button type="button" class="dek-toggle" aria-expanded="false" aria-controls="${escape(dek)}" data-dek-toggle hidden>` +
-        '<span class="dek-sign" aria-hidden="true" data-dek-sign>+</span><span data-dek-label>more</span></button>' +
+        '<span class="dek-sign" aria-hidden="true" data-dek-sign>+</span><span data-dek-label>more</span></button></p>' +
         `<div class="meta-row"><p class="meta">${authors}<span class="dot">${post.minutes} min read</span></p>` +
         `<ul class="topic-chips" aria-label="Topics" data-chips>${chips}</ul></div></div></li>`
       );

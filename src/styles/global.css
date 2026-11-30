@@ -1259,9 +1259,20 @@ p {
   text-transform: uppercase;
 }
 
-/* Post summaries: two lines in lists, with a toggle for the rest (src/lib/dek.ts) */
+/* Post summaries: two lines in lists. When there's more, "+ more" sits at the end of the
+   second line over a short fade, and once open, "− less" follows the last word
+   (src/lib/dek.ts). --dek-bg is the surface behind the summary, so the fade matches it. */
+.post-item .dek {
+  --dek-bg: var(--bg);
+  --dek-line: 1.55rem;
+}
+.featured-dek {
+  --dek-bg: var(--surface);
+  --dek-line: 1.5rem;
+}
 .post-item .dek,
 .featured-dek {
+  position: relative;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -1273,16 +1284,44 @@ p {
   -webkit-line-clamp: unset;
 }
 .dek-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0.35rem 0 0;
-  padding: 0.1rem 0;
+  height: var(--dek-line);
+  margin: 0;
+  padding: 0 0 0 0.3rem;
   border: 0;
-  background: none;
+  background: var(--dek-bg);
   color: var(--muted);
-  font: 500 0.75rem/1.2 var(--font-mono);
+  font: 500 0.75rem/1 var(--font-mono);
   cursor: pointer;
+}
+.dek-toggle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 100%;
+  bottom: 0;
+  width: 2.5rem;
+  background: linear-gradient(to right, transparent, var(--dek-bg));
+  pointer-events: none;
+}
+/* Still positioned, so on a featured card it stays above the card's link. */
+.is-open > .dek-toggle {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  height: auto;
+  margin-left: 0.55rem;
+  padding: 0;
+  background: none;
+  vertical-align: 0.05em;
+}
+.is-open > .dek-toggle::before {
+  display: none;
 }
 .dek-toggle:hover {
   color: var(--ink);
@@ -1405,9 +1444,7 @@ p {
   padding-top: 1rem;
 }
 .featured-card .dek-toggle {
-  position: relative;
   z-index: 1;
-  align-self: flex-start;
 }
 .featured-by {
   flex: 0 1 auto;
@@ -1422,6 +1459,20 @@ p {
 .featured-foot .topic-chips {
   position: relative;
   z-index: 1;
+}
+/* Byline and topics share one line: the name gives way first. Once the topics are expanded,
+   they can take a line of their own. */
+.featured-foot {
+  flex-wrap: nowrap;
+}
+.featured-foot .topic-chips {
+  flex: none;
+}
+.featured-foot:has([data-chips-more][aria-expanded='true']) {
+  flex-wrap: wrap;
+}
+.featured-foot:has([data-chips-more][aria-expanded='true']) .topic-chips {
+  flex: 0 1 auto;
 }
 
 /* Home and /page/<n>/: the post list with the topic sidebar */
