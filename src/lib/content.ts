@@ -1,4 +1,5 @@
 import { getCollection, getEntries, type CollectionEntry } from 'astro:content';
+import topicsData from '../data/topics.json';
 
 export type Post = CollectionEntry<'posts'>;
 export type Author = CollectionEntry<'authors'>;
@@ -38,8 +39,29 @@ export function longDate(date: Date): string {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
-export function tagSlug(tag: string): string {
-  return tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export type Topic = { id: string; name: string; description: string };
+export const TOPICS: Topic[] = topicsData;
+
+export function topicById(id: string): Topic {
+  const topic = TOPICS.find((t) => t.id === id);
+  if (!topic) throw new Error(`Unknown topic "${id}": add it to src/data/topics.json`);
+  return topic;
+}
+
+/** Topics that have at least one post, with their counts: most-used first, then by name. */
+export function topicCounts(posts: Post[]): (Topic & { count: number })[] {
+  return TOPICS.map((topic) => ({ ...topic, count: posts.filter((p) => p.data.tags.includes(topic.id)).length }))
+    .filter((topic) => topic.count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/**
+ * Every page has a Markdown version next to it: /x/ is at /x.md, and the home page is at
+ * /index.md. The agent view, rel="alternate" links and the Netlify edge function share this.
+ */
+export function markdownPath(pathname: string): string {
+  const path = pathname.replace(/\/+$/, '');
+  return path ? `${path}.md` : '/index.md';
 }
 
 export function joinNames(names: string[]): string {

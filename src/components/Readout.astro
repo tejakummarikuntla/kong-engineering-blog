@@ -1,0 +1,34 @@
+---
+// The numbers under the home page headline. They count up once on load.
+interface Props {
+  stats: { value: number; label: string }[];
+}
+
+const { stats } = Astro.props;
+---
+
+<dl class="readout">
+  {
+    stats.map(({ value, label }) => (
+      <div>
+        <dt>{label}</dt>
+        <dd data-count={value}>{String(value).padStart(2, '0')}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<script>
+  const numbers = [...document.querySelectorAll<HTMLElement>('.readout [data-count]')];
+  if (numbers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const targets = numbers.map((el) => Number(el.dataset.count));
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      numbers.forEach((el, i) => (el.textContent = String(Math.round(targets[i] * eased)).padStart(2, '0')));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

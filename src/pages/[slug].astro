@@ -3,12 +3,14 @@ import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Avatar from '../components/Avatar.astro';
 import Toc from '../components/Toc.astro';
-import { getPosts, getPostAuthors, readingMinutes, isoDate, tagSlug, roleOf, type Post } from '../lib/content';
+import TopicChips from '../components/TopicChips.astro';
+import PageActions from '../components/PageActions.astro';
+import { getPosts, getPostAuthors, readingMinutes, isoDate, roleOf, topicById, type Post } from '../lib/content';
 import { SITE } from '../site';
 
 export async function getStaticPaths() {
   // Post folders become top-level URLs, so they can't reuse a site page's name.
-  const reserved = new Set(['authors', 'tags', 'about', 'og', '404']);
+  const reserved = new Set(['authors', 'topics', 'tags', 'about', 'og', 'index', '404']);
   const posts = await getPosts();
   return posts.map((post, i) => {
     if (reserved.has(post.id)) throw new Error(`Post folder "${post.id}" clashes with a site page. Rename the folder.`);
@@ -41,7 +43,7 @@ const jsonLd = {
   url: url.href,
   mainEntityOfPage: url.href,
   image: new URL(`/og/${post.id}.png`, Astro.site).href,
-  keywords: post.data.tags.join(', '),
+  keywords: post.data.tags.map((id) => topicById(id).name).join(', '),
   author: authors.map((a) => ({
     '@type': 'Person',
     name: a.data.name,
@@ -68,17 +70,10 @@ const jsonLd = {
 
     <div class="post-main">
       <header class="post-header">
-        {
-          post.data.tags.length > 0 && (
-            <ul class="tags" aria-label="Tags">
-              {post.data.tags.map((tag) => (
-                <li>
-                  <a href={`/tags/${tagSlug(tag)}/`}>{tag}</a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
+        <div class="post-topline">
+          <TopicChips ids={post.data.tags} />
+          <PageActions markdownUrl={markdownUrl} title={post.data.title} />
+        </div>
         <h1>{post.data.title}</h1>
         <p class="dek">{post.data.description}</p>
         <div class="byline">

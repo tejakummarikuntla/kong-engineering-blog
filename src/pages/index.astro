@@ -2,12 +2,16 @@
 import Base from '../layouts/Base.astro';
 import HeroArt from '../components/HeroArt.astro';
 import PostList from '../components/PostList.astro';
-import { getPosts } from '../lib/content';
+import Readout from '../components/Readout.astro';
+import TopicFilter from '../components/TopicFilter.astro';
+import { getPosts, topicCounts } from '../lib/content';
 
 const posts = await getPosts();
+const topics = topicCounts(posts);
+const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author) => author.id))).size;
 ---
 
-<Base>
+<Base markdownUrl="/index.md">
   <section class="wrap intro">
     <div>
       <h1>How Kong is built,<br /> by the people who build it.</h1>
@@ -15,6 +19,13 @@ const posts = await getPosts();
         Debugging stories, design decisions, benchmarks and incident reports from Kong's engineers. Written for
         engineers. No product pitches.
       </p>
+      <Readout
+        stats={[
+          { value: posts.length, label: posts.length === 1 ? 'post' : 'posts' },
+          { value: engineers, label: 'engineers' },
+          { value: topics.length, label: 'topics' },
+        ]}
+      />
       <ul class="links">
         <li><a href="/rss.xml">Subscribe with RSS</a></li>
         <li><a href="/authors/">Authors</a></li>
@@ -27,6 +38,9 @@ const posts = await getPosts();
   </section>
 
   <section class="wrap index" aria-label="Posts">
-    <PostList posts={posts} />
+    <TopicFilter topics={topics} total={posts.length} />
+    <div data-post-index>
+      <PostList posts={posts} />
+    </div>
   </section>
 </Base>

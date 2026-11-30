@@ -1,5 +1,8 @@
-// Runs in <head> before first paint and applies a theme the reader picked earlier, so a
-// reader who chose dark never sees a white flash. Astro doesn't hash hand-written inline
-// scripts for the Content-Security-Policy, so astro.config.mjs hashes this exact string.
+// Runs in <head> before first paint. It applies the theme and the view (human or agent) the
+// reader picked earlier, so neither flashes the wrong way on load; ?mode=agent opens one
+// page in the agent view. Astro doesn't hash hand-written inline scripts for the
+// Content-Security-Policy, so astro.config.mjs hashes this exact string.
 export const THEME_INIT =
-  "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
+  "var d=document.documentElement,s=null;try{s=localStorage}catch(e){}" +
+  "try{var t=s&&s.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}" +
+  "try{var m=new URLSearchParams(location.search).get('mode')||(s&&s.getItem('mode'));if(m==='agent')d.dataset.mode='agent'}catch(e){}";

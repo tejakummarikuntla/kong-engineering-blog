@@ -1,0 +1,24 @@
+---
+import { topicById } from '../lib/content';
+
+interface Props {
+  ids: string[];
+  /** A topic to highlight, such as the one a topic page lists. */
+  current?: string;
+}
+
+const { ids, current } = Astro.props;
+---
+
+<ul class="topic-chips" aria-label="Topics">
+  {
+    ids.map((id) => (
+      <li>
+        <a class:list={['topic-chip', { 'is-match': id === current }]} href={`/topics/${id}/`} data-topic={id} title={topicById(id).name}>
+          <span aria-hidden="true">#</span>
+          {id}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -3,7 +3,7 @@ title: "December 2024 Unauthorized Kong Ingress Controller 3.4.0 Build"
 description: "A pull_request_target workflow left on an old branch let an attacker steal CI secrets and publish a cryptominer as the Kong Ingress Controller 3.4.0 image. The timeline, and the controls we changed."
 date: 2025-01-14
 authors: [saju-pillai, wanny-morellato, andrew-jessup, charly-molter]
-tags: [security, supply-chain, kubernetes, incident-report]
+tags: [security, incidents, kubernetes, ci]
 origin:
   url: https://konghq.com/blog/product-releases/december-2024-unauthorized-kong-ingress-controller-3-4-0-build
 ---

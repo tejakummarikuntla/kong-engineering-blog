@@ -3,7 +3,7 @@ title: "Troubleshooting an Intermittent Failure in CI Tests on ARM64"
 description: "Kong Gateway's CI failed about once in 100 runs on ARM64. Recording the failure with rr led to a LuaJIT peephole optimization that merged two stores whose offsets only looked adjacent."
 date: 2023-10-04
 authors: [zhongwei-yao]
-tags: [luajit, arm64, debugging]
+tags: [debugging, luajit, arm64, ci]
 origin:
   url: https://konghq.com/blog/engineering/troubleshooting-an-intermittent-failure-on-arm64
 ---

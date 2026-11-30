@@ -3,7 +3,7 @@ title: "How We Used Agentic AI to Fix Kong Gateway's Flakiest Tests"
 description: "An Opus orchestrator with fixer and verifier subagents fixed 12 of Kong Gateway's 15 flakiest tests in a week and a half, and found real bugs in the code the tests exercise."
 date: 2026-06-10
 authors: [datong-sun]
-tags: [ci, testing, ai-agents]
+tags: [ai, ci]
 origin:
   url: https://konghq.com/blog/engineering/how-we-used-agentic-ai-to-fix-kong-gateways-flakiest-tests
 ---

@@ -1,6 +1,6 @@
 // An index for AI tools (llmstxt.org), pointing at the Markdown copy of each post.
 import type { APIRoute } from 'astro';
-import { getPosts } from '../lib/content';
+import { getPosts, topicCounts } from '../lib/content';
 import { SITE } from '../site';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -12,15 +12,23 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     `> ${SITE.description}`,
     '',
-    'Posts are written and signed by Kong engineers. Every post is available as Markdown: replace the trailing slash of a post URL with `.md`.',
+    'Posts are written and signed by Kong engineers. Every page has a Markdown version with its metadata up front: replace the trailing slash of its URL with `.md` (the home page is /index.md), or request the page with `Accept: text/markdown`.',
     '',
     '## Posts',
     '',
     ...posts.map((post) => `- [${post.data.title}](${url(`/${post.id}.md`)}): ${post.data.description}`),
     '',
+    '## Topics',
+    '',
+    ...topicCounts(posts).map(
+      (topic) =>
+        `- [${topic.name}](${url(`/topics/${topic.id}.md`)}): ${topic.description} ${topic.count} ${topic.count === 1 ? 'post' : 'posts'}.`,
+    ),
+    '',
     '## Optional',
     '',
-    `- [About ${SITE.name}](${url('/about/')}): who writes here and the ground rules`,
+    `- [About ${SITE.name}](${url('/about.md')}): who writes here and the ground rules`,
+    `- [Authors](${url('/authors.md')}): the engineers who write here`,
     `- [RSS feed](${url('/rss.xml')}): every post in full`,
     '',
   ].join('\n');

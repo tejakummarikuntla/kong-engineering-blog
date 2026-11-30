@@ -1,0 +1,12 @@
+[
+  { "id": "ai", "name": "AI and agents", "description": "Agents, LLMs and AI tooling in how we build and test Kong." },
+  { "id": "algorithms", "name": "Algorithms", "description": "The algorithms and data structures behind Kong's features." },
+  { "id": "arm64", "name": "ARM64", "description": "Building, running and debugging Kong on 64-bit Arm." },
+  { "id": "ci", "name": "CI and testing", "description": "Test suites, flaky tests and the pipelines that run them." },
+  { "id": "debugging", "name": "Debugging", "description": "How we tracked down hard bugs, step by step." },
+  { "id": "distributed-systems", "name": "Distributed systems", "description": "Clusters, coordination and consistency across nodes." },
+  { "id": "incidents", "name": "Incidents", "description": "Incident reports and postmortems." },
+  { "id": "kubernetes", "name": "Kubernetes", "description": "Kong on Kubernetes, including Kong Ingress Controller." },
+  { "id": "luajit", "name": "LuaJIT", "description": "The just-in-time compiler that runs Kong Gateway's Lua." },
+  { "id": "security", "name": "Security", "description": "Vulnerabilities, supply chain and hardening." }
+]

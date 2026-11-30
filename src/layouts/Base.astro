@@ -5,6 +5,7 @@ import '../styles/global.css';
 import funnelSansLatin from '@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AgentView from '../components/AgentView.astro';
 import { THEME_INIT } from '../lib/theme-init.mjs';
 import { SITE } from '../site';
 
@@ -93,7 +94,10 @@ const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     }
     <Header />
     <main id="main">
-      <slot />
+      <div class="human-view">
+        <slot />
+      </div>
+      <AgentView markdownUrl={markdownUrl} />
     </main>
     <Footer />
   </body>

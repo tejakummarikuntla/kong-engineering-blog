@@ -24,7 +24,11 @@ const { name, bio, links } = author.data;
 const role = roleOf(author);
 ---
 
-<Base title={name} description={bio ?? `Posts by ${name}${role ? `, ${role} at Kong` : ''}.`}>
+<Base
+  title={name}
+  description={bio ?? `Posts by ${name}${role ? `, ${role} at Kong` : ''}.`}
+  markdownUrl={`/authors/${author.id}.md`}
+>
   <section class="wrap page-head">
     <div class="author-head">
       <Avatar author={author} size={96} loading="eager" />
@@ -48,7 +52,7 @@ const role = roleOf(author);
     </div>
   </section>
   <section class="wrap index" aria-label={`Posts by ${name}`}>
-    <h2 class="year tick">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</h2>
+    <h2 class="year tick">{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'post' : 'posts'}</h2>
     <PostList posts={posts} byYear={false} />
   </section>
 </Base>

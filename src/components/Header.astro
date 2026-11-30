@@ -1,12 +1,14 @@
 ---
 import KongLogo from '../assets/kong-logo.svg';
+import ModeToggle from './ModeToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE } from '../site';
 
 const nav = [
+  { href: '/topics/', label: 'Topics' },
   { href: '/authors/', label: 'Authors' },
   { href: '/about/', label: 'About' },
-  { href: '/rss.xml', label: 'RSS', className: 'wide-only' },
+  { href: '/rss.xml', label: 'RSS' },
 ];
 const current = (href: string) => Astro.url.pathname.startsWith(href);
 ---
@@ -19,13 +21,16 @@ const current = (href: string) => Astro.url.pathname.startsWith(href);
     </a>
     <nav class="site-nav" aria-label="Main">
       {
-        nav.map(({ href, label, className }) => (
-          <a href={href} class={className} aria-current={current(href) ? 'page' : undefined}>
+        nav.map(({ href, label }) => (
+          <a href={href} class="nav-link" aria-current={current(href) ? 'page' : undefined}>
             {label}
           </a>
         ))
       }
-      <ThemeToggle />
     </nav>
+    <div class="site-tools">
+      <ModeToggle />
+      <ThemeToggle />
+    </div>
   </div>
 </header>

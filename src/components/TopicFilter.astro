@@ -1,0 +1,88 @@
+---
+// Topic filter for the home page. Each chip is a link to the topic's page, so it works
+// without JavaScript; with it, a click filters the list in place and updates ?topic=.
+interface Props {
+  topics: { id: string; name: string; count: number }[];
+  total: number;
+}
+
+const { topics, total } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<nav class="topic-filter" aria-label="Filter posts by topic" data-topic-filter>
+  <p class="label">Topics</p>
+  <ul>
+    <li>
+      <a class="filter-chip" href="/" data-filter="" aria-current="true" title="Every post">
+        all <span class="n">{pad(total)}</span>
+      </a>
+    </li>
+    {
+      topics.map((topic) => (
+        <li>
+          <a class="filter-chip" href={`/topics/${topic.id}/`} data-filter={topic.id} title={topic.name} aria-current="false">
+            <span aria-hidden="true">#</span>
+            {topic.id} <span class="n">{pad(topic.count)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <a class="filter-more" href="/topics/">Browse topics <span aria-hidden="true">→</span></a>
+</nav>
+<p class="filter-status" role="status" aria-live="polite" data-filter-status></p>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('[data-topic-filter]');
+  if (filter) {
+    const chips = [...filter.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
+    const known = new Set(chips.map((chip) => chip.dataset.filter));
+    const items = [...document.querySelectorAll<HTMLElement>('[data-post-index] [data-topics]')];
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-post-index] .year-group')];
+    const status = document.querySelector<HTMLElement>('[data-filter-status]')!;
+
+    function apply(requested: string | null, updateUrl = true) {
+      const topic = requested && known.has(requested) ? requested : '';
+      let shown = 0;
+      for (const item of items) {
+        const match = !topic || item.dataset.topics!.split(' ').includes(topic);
+        item.hidden = !match;
+        if (match) shown++;
+      }
+      for (const group of groups) {
+        const visible = [...group.querySelectorAll<HTMLElement>('[data-topics]')].filter((item) => !item.hidden);
+        group.hidden = visible.length === 0;
+        for (const item of group.querySelectorAll('[data-first]')) item.removeAttribute('data-first');
+        visible[0]?.setAttribute('data-first', '');
+      }
+      for (const chip of chips) chip.setAttribute('aria-current', String(chip.dataset.filter === topic));
+      for (const chip of document.querySelectorAll<HTMLElement>('[data-post-index] [data-topic]')) {
+        chip.classList.toggle('is-match', chip.dataset.topic === topic);
+      }
+      status.innerHTML = topic
+        ? `<span class="mono">${String(shown).padStart(2, '0')}</span> ${shown === 1 ? 'post' : 'posts'} in <strong>#${topic}</strong> <a href="/" data-filter="">Show all</a>`
+        : '';
+      if (updateUrl) {
+        const url = new URL(location.href);
+        if (topic) url.searchParams.set('topic', topic);
+        else url.searchParams.delete('topic');
+        history.replaceState(null, '', url);
+      }
+    }
+
+    // Filter chips, the "Show all" link and the topic chips on each post all filter in place.
+    document.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as HTMLElement).closest<HTMLAnchorElement>(
+        '[data-topic-filter] [data-filter], [data-filter-status] [data-filter], [data-post-index] [data-topic]',
+      );
+      if (!link) return;
+      event.preventDefault();
+      apply(link.dataset.filter ?? link.dataset.topic ?? '');
+      if (link.dataset.topic) filter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    apply(new URLSearchParams(location.search).get('topic'), false);
+  }
+</script>

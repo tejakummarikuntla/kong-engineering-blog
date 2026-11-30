@@ -11,7 +11,7 @@ const authors = (await getCollection('authors'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name));
 ---
 
-<Base title="Authors" description="The engineers who write for Kong Engineering.">
+<Base title="Authors" description="The engineers who write for Kong Engineering." markdownUrl="/authors.md">
   <section class="wrap page-head">
     <p class="label">Authors</p>
     <h1>Written by the people who did the work</h1>

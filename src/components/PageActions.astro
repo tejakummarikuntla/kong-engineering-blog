@@ -1,0 +1,150 @@
+---
+// "Copy page" with a menu of other ways to use the post: as Markdown, or in an AI chat.
+interface Props {
+  /** The page's Markdown version, for example /my-post.md */
+  markdownUrl: string;
+  title: string;
+}
+
+const { markdownUrl, title } = Astro.props;
+const absolute = new URL(markdownUrl, Astro.site).href;
+const prompt = `Read ${absolute}, the Kong Engineering post "${title}", so I can ask you questions about it.`;
+const q = encodeURIComponent(prompt);
+// ChatGPT and Claude take the question in the address. Gemini has no supported way to do
+// that, so its item copies the question and opens Gemini for the reader to paste it.
+const icons = {
+  copy: '<rect x="5.25" y="5.25" width="8" height="8" rx="1.5"></rect><path d="M10.75 5.25V3.5a1 1 0 0 0-1-1h-6.5a1 1 0 0 0-1 1V10a1 1 0 0 0 1 1h2"></path>',
+  file: '<path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"></path><path d="M9.25 1.75v3h3"></path><path d="M6 8.25h4M6 10.75h4"></path>',
+  chat: '<path d="M2.25 3h11.5v8H7.5l-3 2.5V11H2.25z"></path><path d="M8 5v4M6 7h4"></path>',
+};
+const chats = [
+  { name: 'ChatGPT', href: `https://chatgpt.com/?hints=search&q=${q}` },
+  { name: 'Claude', href: `https://claude.ai/new?q=${q}` },
+];
+---
+
+<div class="page-actions" data-page-actions data-md={markdownUrl} data-prompt={prompt}>
+  <button type="button" class="pa-main" data-pa-copy>
+    <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons.copy}></svg>
+    <span data-pa-label>Copy page</span>
+  </button>
+  <button
+    type="button"
+    class="pa-more"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="More ways to read or ask about this page"
+    data-pa-toggle
+  >
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.25 8 10.25l4-4"></path></svg>
+  </button>
+  <div class="pa-menu" role="menu" aria-label="Use this page" hidden data-pa-menu>
+    <button type="button" role="menuitem" data-pa-copy>
+      <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons.copy}></svg>
+      <span><strong>Copy as Markdown</strong><small>The whole post, for any LLM chat</small></span>
+    </button>
+    <a role="menuitem" href={markdownUrl} target="_blank">
+      <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons.file}></svg>
+      <span><strong>View as Markdown <span aria-hidden="true">↗</span></strong><small>Plain text, with the metadata up front</small></span>
+    </a>
+    <div class="pa-sep" role="separator"></div>
+    {
+      chats.map((chat) => (
+        <a role="menuitem" href={chat.href} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons.chat}></svg>
+          <span>
+            <strong>
+              Open in {chat.name} <span aria-hidden="true">↗</span>
+            </strong>
+            <small>Ask questions about this post</small>
+          </span>
+        </a>
+      ))
+    }
+    <button type="button" role="menuitem" data-pa-gemini>
+      <svg viewBox="0 0 16 16" aria-hidden="true" set:html={icons.chat}></svg>
+      <span><strong>Open in Gemini <span aria-hidden="true">↗</span></strong><small>Copies the question, then opens Gemini</small></span>
+    </button>
+  </div>
+  <span class="visually-hidden" role="status" aria-live="polite" data-pa-status></span>
+</div>
+
+<script>
+  import { copyText as copy } from '../lib/clipboard';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-page-actions]')) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-pa-toggle]')!;
+    const menu = root.querySelector<HTMLElement>('[data-pa-menu]')!;
+    const label = root.querySelector<HTMLElement>('[data-pa-label]')!;
+    const status = root.querySelector<HTMLElement>('[data-pa-status]')!;
+    const items = () => [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+
+    let markdown: Promise<string> | null = null;
+    const loadMarkdown = () =>
+      (markdown ??= fetch(root.dataset.md!).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      }));
+
+    let reset = 0;
+    function report(message: string) {
+      status.textContent = message;
+      label.textContent = message;
+      clearTimeout(reset);
+      reset = window.setTimeout(() => (label.textContent = 'Copy page'), 2200);
+    }
+
+    function open(focusFirst = false) {
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      loadMarkdown().catch(() => {});
+      if (focusFirst) items()[0]?.focus();
+    }
+    function close(returnFocus = false) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (returnFocus) toggle.focus();
+    }
+
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-pa-copy]')) {
+      button.addEventListener('click', async () => {
+        const ok = await copy(loadMarkdown());
+        close();
+        report(ok ? 'Copied' : 'Copy failed');
+      });
+    }
+    root.querySelector('[data-pa-gemini]')?.addEventListener('click', async () => {
+      const ok = await copy(root.dataset.prompt!);
+      window.open('https://gemini.google.com/app', '_blank', 'noopener');
+      close();
+      report(ok ? 'Question copied' : 'Opening Gemini');
+    });
+
+    toggle.addEventListener('click', () => (menu.hidden ? open() : close()));
+    toggle.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        open(true);
+      }
+    });
+    menu.addEventListener('keydown', (event) => {
+      const list = items();
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      if (event.key === 'ArrowDown') list[(i + 1) % list.length].focus();
+      else if (event.key === 'ArrowUp') list[(i - 1 + list.length) % list.length].focus();
+      else if (event.key === 'Home') list[0].focus();
+      else if (event.key === 'End') list[list.length - 1].focus();
+      else if (event.key === 'Escape') close(true);
+      else if (event.key === 'Tab') return close();
+      else return;
+      event.preventDefault();
+    });
+    menu.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('a')) close();
+    });
+    document.addEventListener('click', (event) => {
+      if (!root.contains(event.target as Node)) close();
+    });
+  }
+</script>

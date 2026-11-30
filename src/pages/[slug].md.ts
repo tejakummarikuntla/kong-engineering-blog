@@ -1,7 +1,7 @@
 // Every post as plain Markdown at /<slug>.md, for people who prefer it and for AI tools.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getImage } from 'astro:assets';
-import { getPosts, getPostAuthors, isoDate, roleOf, type Post } from '../lib/content';
+import { getPosts, getPostAuthors, isoDate, readingMinutes, roleOf, type Post } from '../lib/content';
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/content/posts/*/*.{png,jpg,jpeg,gif,webp,avif}', {
   eager: true,
@@ -34,6 +34,8 @@ export const GET: APIRoute = async ({ props, site }) => {
     `authors: [${authors.map((a) => JSON.stringify(roleOf(a) ? `${a.data.name}, ${roleOf(a)}` : a.data.name)).join(', ')}]`,
     `published: ${isoDate(post.data.date)}`,
     ...(post.data.updated ? [`updated: ${isoDate(post.data.updated)}`] : []),
+    `topics: [${post.data.tags.join(', ')}]`,
+    `reading_time: ${readingMinutes(post.body)} min`,
     `url: ${new URL(`/${post.id}/`, site)}`,
     '---',
   ].join('\n');

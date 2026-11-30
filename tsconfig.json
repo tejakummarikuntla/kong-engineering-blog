@@ -7,6 +7,7 @@
   "exclude": [
     "dist",
     "dist-portable",
-    "snapshots"
+    "snapshots",
+    "netlify"
   ]
 }
