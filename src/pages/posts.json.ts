@@ -1,7 +1,9 @@
 // Every post's metadata in one small file: the home page filters on it across all pages,
-// and the search dialog uses it for its empty state, topic matches and result details.
+// and the search dialog uses it for its empty state, author and topic matches, and result
+// details.
 import type { APIRoute } from 'astro';
-import { getPostAuthors, getPosts, isoDate, readingMinutes, topicCounts } from '../lib/content';
+import { getCollection } from 'astro:content';
+import { getPostAuthors, getPosts, isoDate, readingMinutes, roleOf, topicCounts } from '../lib/content';
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
@@ -18,7 +20,16 @@ export const GET: APIRoute = async () => {
     })),
   );
   const topics = topicCounts(posts).map(({ id, name, count }) => ({ id, name, count }));
-  return new Response(JSON.stringify({ posts: entries, topics }), {
+  const authors = (await getCollection('authors'))
+    .map((author) => ({
+      name: author.data.name,
+      role: roleOf(author) ?? '',
+      url: `/authors/${author.id}/`,
+      count: posts.filter((post) => post.data.authors.some((ref) => ref.id === author.id)).length,
+    }))
+    .filter((author) => author.count > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return new Response(JSON.stringify({ posts: entries, topics, authors }), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });
 };

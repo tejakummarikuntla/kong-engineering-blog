@@ -423,19 +423,6 @@ p {
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   color: var(--muted);
 }
-.intro .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-.intro .links a {
-  color: var(--ink);
-  text-decoration: underline 1.5px var(--link-line);
-  text-underline-offset: 0.25em;
-}
 
 /* ------------------------------------------------------------------ post index */
 
@@ -1076,33 +1063,58 @@ p {
   }
 }
 
+.people-find {
+  max-width: 22rem;
+  margin-top: 1.4rem;
+}
 .people {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 0;
-  margin: 0 0 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  column-gap: 2rem;
+  margin: 0 0 1rem;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--rule);
 }
 .people li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.9rem;
-  padding: 1rem 0;
+  min-width: 0;
+  padding: 1.1rem 0;
   border-bottom: 1px solid var(--rule);
 }
-.people a {
+.people li .avatar {
+  flex: none;
+}
+.person {
+  min-width: 0;
+  padding-top: 0.15rem;
+}
+.person a {
   color: var(--ink);
   font-weight: 650;
+  line-height: 1.3;
   text-decoration: none;
 }
-.people a:hover {
+.person a:hover {
   text-decoration: underline 1.5px var(--link-line);
+  text-underline-offset: 0.18em;
 }
-.people p {
-  margin: 0.1rem 0 0;
+.person-role {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
   font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.person-count {
+  margin: 0.35rem 0 0;
+  color: var(--faint);
+  font: 0.72rem/1 var(--font-mono);
+}
+.people-none {
+  margin: 1rem 0 2rem;
   color: var(--muted);
 }
 
@@ -1233,6 +1245,48 @@ p {
   text-transform: uppercase;
 }
 
+/* Post summaries: two lines in lists, with a toggle for the rest (src/lib/dek.ts) */
+.post-item .dek,
+.featured-dek {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.post-item .dek.is-open,
+.featured-dek.is-open {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.dek-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 0.75rem/1.2 var(--font-mono);
+  cursor: pointer;
+}
+.dek-toggle:hover {
+  color: var(--ink);
+}
+.dek-sign {
+  display: inline-grid;
+  place-items: center;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+.dek-toggle:hover .dek-sign {
+  border-color: var(--ink);
+}
+
 /* Home: featured posts */
 .featured {
   padding-bottom: clamp(2rem, 4vw, 3rem);
@@ -1323,7 +1377,6 @@ p {
   outline-offset: 2px;
 }
 .featured-dek {
-  flex: 1;
   margin: 0.55rem 0 0;
   color: var(--muted);
   font-size: 0.9375rem;
@@ -1334,7 +1387,13 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem 1rem;
-  margin-top: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.featured-card .dek-toggle {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
 }
 .featured-by {
   margin: 0;
@@ -1439,7 +1498,7 @@ p {
   text-underline-offset: 0.22em;
   cursor: pointer;
 }
-.topic-find {
+.find-box {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -1450,10 +1509,10 @@ p {
   background: var(--bg);
   color: var(--muted);
 }
-.topic-find:focus-within {
+.find-box:focus-within {
   border-color: var(--ink);
 }
-.topic-find svg {
+.find-box svg {
   flex: none;
   width: 0.85rem;
   height: 0.85rem;
@@ -1462,7 +1521,7 @@ p {
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.topic-find input {
+.find-box input {
   width: 100%;
   min-width: 0;
   height: 2rem;
@@ -1472,7 +1531,7 @@ p {
   color: var(--ink);
   font: 0.875rem var(--font-sans);
 }
-.topic-find input::placeholder {
+.find-box input::placeholder {
   color: var(--faint);
 }
 /* A long topic list scrolls inside the sidebar instead of pushing the page down. */

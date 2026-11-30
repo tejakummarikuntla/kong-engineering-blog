@@ -33,7 +33,13 @@ const groups = byYear
               <h3>
                 <a href={`/${post.id}/`}>{post.data.title}</a>
               </h3>
-              <p class="dek">{post.data.description}</p>
+              <p class="dek" id={`dek-${post.id}`} data-dek>
+                {post.data.description}
+              </p>
+              <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`dek-${post.id}`} data-dek-toggle hidden>
+                <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
+                <span data-dek-label>more</span>
+              </button>
               <div class="meta-row">
                 <p class="meta">
                   {authors.map((author, i) => (
@@ -53,3 +59,7 @@ const groups = byYear
     </section>
   ))
 }
+
+<script>
+  import '../lib/dek';
+</script>

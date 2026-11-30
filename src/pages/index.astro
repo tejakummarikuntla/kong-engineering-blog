@@ -4,12 +4,11 @@ import FeaturedPosts from '../components/FeaturedPosts.astro';
 import HeroArt from '../components/HeroArt.astro';
 import PostIndex from '../components/PostIndex.astro';
 import Readout from '../components/Readout.astro';
-import { codeLines, featuredPosts, getPosts, pageCount, pagePosts, topicCounts } from '../lib/content';
+import { featuredPosts, getPosts, pageCount, pagePosts, topicCounts } from '../lib/content';
 
 const posts = await getPosts();
 const topics = topicCounts(posts);
 const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author) => author.id))).size;
-const linesOfCode = posts.reduce((sum, post) => sum + codeLines(post.body), 0);
 ---
 
 <Base markdownUrl="/index.md">
@@ -24,14 +23,9 @@ const linesOfCode = posts.reduce((sum, post) => sum + codeLines(post.body), 0);
         stats={[
           { value: engineers, label: 'engineers' },
           { value: posts.length, label: posts.length === 1 ? 'deep dive' : 'deep dives' },
-          { value: linesOfCode, label: 'lines of code' },
+          { value: 'infinity', label: 'lessons learned' },
         ]}
       />
-      <ul class="links">
-        <li><a href="/rss.xml">Subscribe with RSS</a></li>
-        <li><a href="/authors/">Authors</a></li>
-        <li><a href="/about/">Ground rules</a></li>
-      </ul>
     </div>
     <div class="intro-art">
       <HeroArt />

@@ -18,7 +18,7 @@
     <input
       type="text"
       class="search-input"
-      placeholder="Search posts, code and topics"
+      placeholder="Search posts, code, authors and topics"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
@@ -45,6 +45,8 @@
 </dialog>
 
 <script>
+  import { fold } from '../lib/fold';
+
   type Post = {
     url: string;
     title: string;
@@ -55,6 +57,7 @@
     minutes: number;
   };
   type Topic = { id: string; name: string; count: number };
+  type Person = { name: string; role: string; url: string; count: number };
   type Hit = { href: string; title: string; meta: string; section?: string; excerpt?: string };
   type PagefindResult = { data: () => Promise<PagefindData> };
   type PagefindData = {
@@ -92,7 +95,7 @@
   };
 
   // Post and topic metadata for the empty state, topic matches and result details.
-  type Catalog = { posts: Post[]; topics: Topic[] };
+  type Catalog = { posts: Post[]; topics: Topic[]; authors: Person[] };
   let catalog: Promise<Catalog> | null = null;
   const loadCatalog = () => (catalog ??= fetch('/posts.json').then((res) => res.json() as Promise<Catalog>));
 
@@ -153,7 +156,7 @@
   async function update() {
     const q = input.value.trim();
     const mine = ++run;
-    const { posts, topics } = await loadCatalog();
+    const { posts, topics, authors } = await loadCatalog();
     const byUrl = new Map(posts.map((p) => [p.url, p]));
 
     if (!q) {
@@ -163,6 +166,22 @@
       return;
     }
 
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const startsWords = (text: string) => {
+      const parts = fold(text).split(/[\s,()-]+/);
+      return words.every((word) => parts.some((part) => part.startsWith(word)));
+    };
+    const authorHits: Hit[] = authors
+      .filter((person) => startsWords(person.name) || startsWords(person.role))
+      .sort((a, b) => Number(startsWords(b.name)) - Number(startsWords(a.name)))
+      .slice(0, 4)
+      .map((person) => ({
+        href: person.url,
+        title: person.name,
+        meta: [person.role, `${pad(person.count)} ${person.count === 1 ? 'post' : 'posts'}`].filter(Boolean).join(' · '),
+      }));
+
     const t = q.toLowerCase().replace(/^#/, '');
     const topicHits: Hit[] = topics
       .filter((topic) => topic.id.includes(t) || topic.name.toLowerCase().includes(t))
@@ -170,7 +189,7 @@
       .map((topic) => ({
         href: `/?topics=${topic.id}`,
         title: `#${topic.id}`,
-        meta: `${topic.name} · ${String(topic.count).padStart(2, '0')} ${topic.count === 1 ? 'post' : 'posts'}`,
+        meta: `${topic.name} · ${pad(topic.count)} ${topic.count === 1 ? 'post' : 'posts'}`,
       }));
 
     let postHits: Hit[] = [];
@@ -209,6 +228,7 @@
 
     render(
       [
+        { label: 'Authors', hits: authorHits },
         { label: 'Topics', hits: topicHits },
         { label: 'Posts', hits: postHits },
       ],
@@ -217,7 +237,7 @@
     const shown = postHits.length;
     status.textContent = total
       ? `${total} ${total === 1 ? 'post' : 'posts'}${total > shown ? `, top ${shown}` : ''}`
-      : topicHits.length
+      : topicHits.length || authorHits.length
         ? ''
         : 'No posts match';
   }

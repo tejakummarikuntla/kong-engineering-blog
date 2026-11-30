@@ -48,16 +48,6 @@ export function readingMinutes(markdown = ''): number {
   return Math.max(1, Math.round(words(prose) / 230 + words(code) / 920));
 }
 
-/** Non-blank lines inside fenced code blocks, leaving out plain-text output and logs. */
-export function codeLines(markdown = ''): number {
-  let count = 0;
-  for (const [, lang = '', body] of markdown.matchAll(/^[ \t]*(?:```|~~~)[ \t]*([\w+-]*)[^\n]*\n([\s\S]*?)^[ \t]*(?:```|~~~)[ \t]*$/gm)) {
-    if (['text', 'txt', 'plaintext', 'log', 'output', 'console'].includes(lang.toLowerCase())) continue;
-    count += body.split('\n').filter((line) => line.trim()).length;
-  }
-  return count;
-}
-
 /** 2025-01-14 */
 export function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);

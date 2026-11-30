@@ -75,11 +75,14 @@ const { posts, page, lastPage, topics } = Astro.props;
             `<li><a class="topic-chip${picked.includes(t) ? ' is-match' : ''}" href="/topics/${escape(t)}/" data-topic="${escape(t)}" title="${escape(names.get(t) ?? t)}"><span aria-hidden="true">#</span>${escape(t)}</a></li>`,
         )
         .join('');
+      const dek = `filtered-dek-${post.url.replace(/\//g, '')}`;
       return (
         `<li class="post-item" data-topics="${escape(post.topics.join(' '))}">` +
         `<time datetime="${post.date}">${post.date}</time><div>` +
         `<h3><a href="${escape(post.url)}">${escape(post.title)}</a></h3>` +
-        `<p class="dek">${escape(post.description)}</p>` +
+        `<p class="dek" id="${escape(dek)}" data-dek>${escape(post.description)}</p>` +
+        `<button type="button" class="dek-toggle" aria-expanded="false" aria-controls="${escape(dek)}" data-dek-toggle hidden>` +
+        '<span class="dek-sign" aria-hidden="true" data-dek-sign>+</span><span data-dek-label>more</span></button>' +
         `<div class="meta-row"><p class="meta">${authors}<span class="dot">${post.minutes} min read</span></p>` +
         `<ul class="topic-chips" aria-label="Topics">${chips}</ul></div></div></li>`
       );
@@ -123,6 +126,8 @@ const { posts, page, lastPage, topics } = Astro.props;
           picked.map((t) => `<strong>#${escape(t)}</strong>`).join(' or ') +
           ' <button type="button" class="status-clear" data-topics-clear>Clear</button>';
       }
+
+      document.dispatchEvent(new CustomEvent('posts:rendered'));
 
       if (updateUrl) {
         const url = new URL(location.href);

@@ -30,7 +30,13 @@ const cards = await Promise.all(
             <h3>
               <a href={`/${post.id}/`}>{post.data.title}</a>
             </h3>
-            <p class="featured-dek">{post.data.description}</p>
+            <p class="featured-dek" id={`featured-dek-${post.id}`} data-dek>
+              {post.data.description}
+            </p>
+            <button type="button" class="dek-toggle" aria-expanded="false" aria-controls={`featured-dek-${post.id}`} data-dek-toggle hidden>
+              <span class="dek-sign" aria-hidden="true" data-dek-sign>+</span>
+              <span data-dek-label>more</span>
+            </button>
             <div class="featured-foot">
               <p class="featured-by">{joinNames(authors.map((author) => author.data.name))}</p>
               <TopicChips ids={post.data.tags} />
@@ -41,3 +47,7 @@ const cards = await Promise.all(
     </section>
   )
 }
+
+<script>
+  import '../lib/dek';
+</script>

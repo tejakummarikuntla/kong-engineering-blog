@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { codeLines, getPosts, topicCounts } from '../lib/content';
+import { getPosts, topicCounts } from '../lib/content';
 import { frontmatter, markdownResponse, postList } from '../lib/markdown';
 import { SITE } from '../site';
 
@@ -17,7 +17,6 @@ export const GET: APIRoute = async ({ site }) => {
         url: url('/'),
         engineers,
         posts: posts.length,
-        lines_of_code: posts.reduce((sum, post) => sum + codeLines(post.body), 0),
         topics: topics.length,
       }),
       '',
