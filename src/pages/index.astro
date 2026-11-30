@@ -23,6 +23,7 @@ const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author)
         stats={[
           { value: engineers, label: 'engineers' },
           { value: posts.length, label: posts.length === 1 ? 'deep dive' : 'deep dives' },
+          { value: topics.length, label: topics.length === 1 ? 'topic' : 'topics' },
           { value: 'infinity', label: 'lessons learned' },
         ]}
       />
