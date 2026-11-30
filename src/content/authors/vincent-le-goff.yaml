@@ -1,0 +1,7 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+name: "Vincent Le Goff"
+title: "Senior Staff Software Engineer"
+avatar: ./vincent-le-goff.jpg
+bio: "Vincent works on Kong Konnect and represents Kong on the technical steering committee of Standard Webhooks, an open specification for sending and receiving webhooks."
+links:
+  - { label: GitHub, url: "https://github.com/zekth" }

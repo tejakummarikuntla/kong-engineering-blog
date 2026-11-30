@@ -3,10 +3,13 @@
   { "id": "algorithms", "name": "Algorithms", "description": "The algorithms and data structures behind Kong's features." },
   { "id": "arm64", "name": "ARM64", "description": "Building, running and debugging Kong on 64-bit Arm." },
   { "id": "ci", "name": "CI and testing", "description": "Test suites, flaky tests and the pipelines that run them." },
+  { "id": "databases", "name": "Databases", "description": "PostgreSQL and the other datastores behind Kong and Konnect." },
   { "id": "debugging", "name": "Debugging", "description": "How we tracked down hard bugs, step by step." },
   { "id": "distributed-systems", "name": "Distributed systems", "description": "Clusters, coordination and consistency across nodes." },
+  { "id": "frontend", "name": "Frontend", "description": "The web apps, UI libraries and design system behind Kong's products." },
   { "id": "incidents", "name": "Incidents", "description": "Incident reports and postmortems." },
   { "id": "kubernetes", "name": "Kubernetes", "description": "Kong on Kubernetes, including Kong Ingress Controller." },
   { "id": "luajit", "name": "LuaJIT", "description": "The just-in-time compiler that runs Kong Gateway's Lua." },
+  { "id": "performance", "name": "Performance", "description": "Benchmarks, profiling and the work of making Kong faster." },
   { "id": "security", "name": "Security", "description": "Vulnerabilities, supply chain and hardening." }
 ]

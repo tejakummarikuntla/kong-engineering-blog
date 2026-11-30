@@ -1,0 +1,6 @@
+# Bio and links drafted from public sources in November 2026. Ask the author to confirm before launch.
+# No job title: Kong's CMS has none. Kuma's OWNERS.md lists Marcin on the steering committee.
+name: "Marcin Skalski"
+bio: "Marcin works on KSAI, Kong's platform for running AI agents in CI, and sits on the steering committee of Kuma, the CNCF service mesh that Kong Mesh is built on."
+links:
+  - { label: GitHub, url: "https://github.com/Automaat" }

@@ -309,7 +309,8 @@ for (const a of page.authors ?? []) {
 // ---------------------------------------------------------------- write the post
 
 const description = (page.meta?.description ?? '').replace(/\s+/g, ' ').trim();
-const cmsTags = (page.tags ?? []).map((t) => t.slug ?? t.title.toLowerCase().replace(/\s+/g, '-'));
+// Newer CMS posts store tags as objects; older ones as plain strings.
+const cmsTags = (page.tags ?? []).map((t) => (typeof t === 'string' ? t : (t.slug ?? t.title.toLowerCase().replace(/\s+/g, '-'))));
 const tags = (opts.tags ? topics.known : parseTopics(cmsTags.join(',')).known).slice(0, 4);
 if (!tags.length) {
   warn(`no topics yet: pick one to four from src/data/topics.json${cmsTags.length ? ` (konghq.com tags: ${cmsTags.join(', ')})` : ''}`);

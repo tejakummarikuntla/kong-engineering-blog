@@ -1,0 +1,5 @@
+# Bio drafted from Qiqi's posts on konghq.com in November 2026. Ask the author to confirm before launch.
+# No job title or links: Kong's CMS has no title, no public profile could be tied to Qiqi with confidence,
+# and the latest public Kong activity found is the April 2024 post.
+name: "Qiqi Zhang"
+bio: "Qiqi worked on Kong Gateway performance, including lua-resty-timer-ng, the scalable timer library introduced in Kong Gateway 3.0."
