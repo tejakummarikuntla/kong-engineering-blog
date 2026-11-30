@@ -1240,6 +1240,13 @@ p {
   padding-right: 0;
   border-right: 0;
 }
+/* Phones: closer columns keep all three numbers on one row. */
+@media (max-width: 30rem) {
+  .readout div {
+    margin-right: 1rem;
+    padding-right: 1rem;
+  }
+}
 .readout dd {
   margin: 0;
   color: var(--ink);

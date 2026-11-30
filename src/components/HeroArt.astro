@@ -70,9 +70,9 @@ const FLOW_Y = 284;
      feet at the bottom. The flow line runs past both sides. -->
 <svg class="hero-art" viewBox="0 32 520 310" aria-hidden="true" focusable="false">
   <!-- Requests flow left to right through the gateway -->
-  <path class="flow faint fade" style="--delay: 1.8s" d={`M 0 ${FLOW_Y} H 520`}></path>
+  <path class="flow faint fade" style="--delay: 1s" d={`M 0 ${FLOW_Y} H 520`}></path>
   {
-    [3.2, 7.2, 11.2].map((delay) => (
+    [1.8, 5.8, 9.8].map((delay) => (
       <rect class="packet" x="-22" y={FLOW_Y - 4} width="8" height="8" style={`--delay: ${delay}s`}></rect>
     ))
   }
@@ -82,7 +82,7 @@ const FLOW_Y = 284;
     gears.map((g, i) => (
       <g transform={`translate(${r2(g.x)} ${r2(g.y)})`}>
         <g class:list={['turn', { reverse: g.reverse }]} style={`--period: ${r2(g.period)}s`}>
-          <path class="line solid draw" pathLength="1" transform={`rotate(${deg(g.phase)})`} d={g.d} style={`--delay: ${0.5 + i * 0.25}s`}></path>
+          <path class="line solid draw" pathLength="1" transform={`rotate(${deg(g.phase)})`} d={g.d} style={`--delay: ${0.15 + i * 0.15}s`}></path>
         </g>
       </g>
     ))
@@ -94,7 +94,7 @@ const FLOW_Y = 284;
   </g>
 
   <!-- Construction lines, over the parts as on a drawing: centre lines and pitch circles -->
-  <g class="faint fade" style="--delay: 1.4s">
+  <g class="faint fade" style="--delay: 0.8s">
     <path class="centre" d={`M ${r2(big.x - 88)} ${big.y} H ${r2(big.x + 88)} M ${big.x} ${r2(big.y - 88)} V ${r2(big.y + 88)}`}></path>
     {gears.map((g) => <circle class="pitch" cx={r2(g.x)} cy={r2(g.y)} r={g.pitch}></circle>)}
   </g>
@@ -139,11 +139,11 @@ const FLOW_Y = 284;
   .draw {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: ke-draw 2.8s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) forwards;
+    animation: ke-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) var(--delay, 0s) forwards;
   }
   .fade {
     opacity: 0;
-    animation: ke-fade 1.6s ease var(--delay, 1.6s) forwards;
+    animation: ke-fade 1s ease var(--delay, 1s) forwards;
   }
   .turn {
     animation: ke-turn var(--period) linear infinite;
