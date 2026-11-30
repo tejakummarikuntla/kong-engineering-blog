@@ -1,8 +1,9 @@
 ---
 // The numbers under the home page headline. On load they all start moving at once and settle
 // one after another, left to right: the counts climb to their values, and the last slot spins
-// through ever larger numbers, as if counting lessons it can't finish, then lands on an
-// infinity sign that draws itself in. "infinity" as a value draws that sign.
+// through random three-digit numbers, rolling up and down as if counting lessons it can't
+// finish, then lands on an infinity sign that draws itself in. "infinity" as a value draws
+// that sign. The slot has a fixed width, so nothing around it moves while it spins or lands.
 interface Props {
   stats: { value: number | 'infinity'; label: string }[];
 }
@@ -27,7 +28,11 @@ const infinity = `M ${loop.join(' L ')} Z`;
           <dd data-infinity>
             <svg class="infinity" viewBox="-1.12 -0.62 2.24 1.24" role="img" aria-label="Infinite">
               <path class="infinity-line" d={infinity} pathLength="100" />
-              <path class="infinity-shade" d={infinity} pathLength="100" />
+              <g class="glint">
+                <path class="glint-halo" d={infinity} pathLength="100" />
+                <path class="glint-body" d={infinity} pathLength="100" />
+                <path class="glint-core" d={infinity} pathLength="100" />
+              </g>
             </svg>
           </dd>
         ) : (
@@ -39,8 +44,8 @@ const infinity = `M ${loop.join(' L ')} Z`;
 </dl>
 
 <script>
-  const FIRST = 900; // ms until the first number settles
-  const STEP = 550; // ms between one number settling and the next
+  const FIRST = 800; // ms until the first number settles
+  const STEP = 450; // ms between one number settling and the next
   const readout = document.querySelector<HTMLElement>('[data-readout]');
   const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
 
@@ -80,14 +85,14 @@ const infinity = `M ${loop.join(' L ')} Z`;
             land(infinity, spin);
             spin = null;
           } else if (t >= next) {
-            // One digit at first, six by the end; the changes slow down before it lands.
+            // A new three-digit number rolls in from above or below; the changes slow down
+            // before it lands.
             const p = t / landAt;
-            const digits = 1 + Math.floor(5.99 * p ** 0.75);
-            spin.textContent = String(Math.floor(10 ** (digits - 1) * (1 + Math.random() * 9)));
-            const gap = 35 + 115 * p * p;
+            spin.textContent = String(100 + Math.floor(Math.random() * 900));
+            const gap = 40 + 110 * p * p;
             spin.animate(
               [
-                { transform: `translateY(${direction * 0.22}em)`, opacity: 0.35 },
+                { transform: `translateY(${direction * 0.3}em)`, opacity: 0.3 },
                 { transform: 'none', opacity: 1 },
               ],
               { duration: Math.min(110, gap), easing: 'ease-out' },
@@ -118,8 +123,8 @@ const infinity = `M ${loop.join(' L ')} Z`;
       ],
       { duration: 750, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
     );
-    dd.querySelector('.infinity-shade')?.animate([{ opacity: 0 }, { opacity: 0.55 }], {
-      duration: 600,
+    dd.querySelector('.glint')?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 700,
       delay: 750,
       fill: 'backwards',
     });
@@ -138,17 +143,62 @@ const infinity = `M ${loop.join(' L ')} Z`;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  /* A short, slightly lighter stretch of the line goes once around every 20 seconds. */
-  .infinity-shade {
-    stroke: var(--muted);
-    stroke-dasharray: 16 84;
-    opacity: 0.55;
-    animation: infinity-shade 20s linear infinite;
+  /* A lime glint runs round the sign at the speed of the gear teeth in the home page drawing.
+     Every gear in that train moves its teeth 3.96 drawing units a second, about 3.8 px/s on a
+     desktop screen; the sign's line is about 156 px long at 44 px type, so one lap takes 41 s.
+     The path turns clockwise round the right loop and anticlockwise round the left, the way
+     two meshed gears turn. Three stacked dashes of falling length and rising opacity, centred
+     on one point, make the glint bright in the middle and soft at the ends. */
+  .glint path {
+    stroke: var(--lime);
+    animation-duration: 41s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
   }
-  @keyframes infinity-shade {
+  .glint-halo {
+    stroke-dasharray: 18 82;
+    opacity: 0.2;
+    animation-name: glint-halo;
+  }
+  .glint-body {
+    stroke-dasharray: 10 90;
+    opacity: 0.5;
+    animation-name: glint-body;
+  }
+  .glint-core {
+    stroke-dasharray: 4 96;
+    opacity: 0.95;
+    animation-name: glint-core;
+  }
+  /* Each dash starts half the difference in length further back, so all three share a centre. */
+  @keyframes glint-halo {
+    from {
+      stroke-dashoffset: 0;
+    }
     to {
       stroke-dashoffset: -100;
     }
+  }
+  @keyframes glint-body {
+    from {
+      stroke-dashoffset: -4;
+    }
+    to {
+      stroke-dashoffset: -104;
+    }
+  }
+  @keyframes glint-core {
+    from {
+      stroke-dashoffset: -7;
+    }
+    to {
+      stroke-dashoffset: -107;
+    }
+  }
+  /* Three digits wide whether it shows a number or the sign, so the label stays put. */
+  [data-infinity] {
+    width: 3ch;
+    text-align: center;
   }
   .readout :global(.spin) {
     display: inline-block;
@@ -170,7 +220,7 @@ const infinity = `M ${loop.join(' L ')} Z`;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .infinity-shade {
+    .glint {
       display: none;
     }
     :global(.js) .readout:not(.is-live) dd {

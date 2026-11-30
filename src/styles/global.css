@@ -1220,31 +1220,37 @@ p {
   color: var(--ink);
 }
 
-/* Home: numbers under the headline */
+/* Home: numbers under the headline. Each number is centred over its label, so a one-digit
+   width, a two-digit width and the infinity sign all line up the same way. */
+.intro > div:first-child {
+  container-type: inline-size;
+}
 .readout {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  row-gap: 1.25rem;
   margin: 1.9rem 0 0;
   padding: 0;
 }
 .readout div {
   display: flex;
   flex-direction: column-reverse;
-  margin-right: 1.75rem;
-  padding-right: 1.75rem;
-  border-right: 1px solid var(--rule);
+  align-items: center;
+  padding-inline: 1.35rem;
+  border-left: 1px solid var(--rule);
+  text-align: center;
 }
-.readout div:last-child {
-  margin-right: 0;
-  padding-right: 0;
-  border-right: 0;
+.readout div:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
-/* Phones: closer columns keep all three numbers on one row. */
-@media (max-width: 30rem) {
-  .readout div {
-    margin-right: 1rem;
-    padding-right: 1rem;
+@container (max-width: 27rem) {
+  .readout {
+    grid-template-columns: repeat(2, max-content);
+  }
+  .readout div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 .readout dd {
