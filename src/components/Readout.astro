@@ -1,6 +1,8 @@
 ---
-// The numbers under the home page headline. They count up once on load. "infinity" draws an
-// infinity sign instead, with a faint shade that travels slowly around the loop.
+// The numbers under the home page headline. On load they all start moving at once and settle
+// one after another, left to right: the counts climb to their values, and the last slot spins
+// through ever larger numbers, as if counting lessons it can't finish, then lands on an
+// infinity sign that draws itself in. "infinity" as a value draws that sign.
 interface Props {
   stats: { value: number | 'infinity'; label: string }[];
 }
@@ -16,15 +18,15 @@ const loop = Array.from({ length: 97 }, (_, i) => {
 const infinity = `M ${loop.join(' L ')} Z`;
 ---
 
-<dl class="readout">
+<dl class="readout" data-readout>
   {
     stats.map(({ value, label }) => (
       <div>
         <dt>{label}</dt>
         {value === 'infinity' ? (
-          <dd>
+          <dd data-infinity>
             <svg class="infinity" viewBox="-1.12 -0.62 2.24 1.24" role="img" aria-label="Infinite">
-              <path d={infinity} pathLength="100" />
+              <path class="infinity-line" d={infinity} pathLength="100" />
               <path class="infinity-shade" d={infinity} pathLength="100" />
             </svg>
           </dd>
@@ -37,18 +39,90 @@ const infinity = `M ${loop.join(' L ')} Z`;
 </dl>
 
 <script>
-  const numbers = [...document.querySelectorAll<HTMLElement>('.readout [data-count]')];
+  const FIRST = 900; // ms until the first number settles
+  const STEP = 550; // ms between one number settling and the next
+  const readout = document.querySelector<HTMLElement>('[data-readout]');
   const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
-  if (numbers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+
+  if (readout) {
+    const numbers = [...readout.querySelectorAll<HTMLElement>('[data-count]')];
+    const infinity = readout.querySelector<HTMLElement>('[data-infinity]');
     const targets = numbers.map((el) => Number(el.dataset.count));
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 1100);
-      const eased = 1 - Math.pow(1 - t, 3);
-      numbers.forEach((el, i) => (el.textContent = format(Math.round(targets[i] * eased))));
-      if (t < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+    const settle = numbers.map((_, i) => FIRST + i * STEP);
+    const landAt = FIRST + numbers.length * STEP + 250;
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      readout.classList.add('is-live');
+      infinity?.classList.add('is-landed');
+    } else {
+      // The spinning numbers sit in front of the hidden sign until it lands.
+      let spin: HTMLElement | null = null;
+      if (infinity) {
+        spin = document.createElement('span');
+        spin.className = 'spin';
+        spin.setAttribute('aria-hidden', 'true');
+        infinity.prepend(spin);
+      }
+      let next = 0;
+      let direction = 1;
+      const start = performance.now();
+      readout.classList.add('is-live');
+
+      const frame = (now: number) => {
+        const t = now - start;
+        numbers.forEach((el, i) => {
+          const p = Math.min(1, t / settle[i]);
+          el.textContent = format(Math.round(targets[i] * (1 - (1 - p) ** 3)));
+        });
+
+        if (spin && infinity) {
+          if (t >= landAt) {
+            land(infinity, spin);
+            spin = null;
+          } else if (t >= next) {
+            // One digit at first, six by the end; the changes slow down before it lands.
+            const p = t / landAt;
+            const digits = 1 + Math.floor(5.99 * p ** 0.75);
+            spin.textContent = String(Math.floor(10 ** (digits - 1) * (1 + Math.random() * 9)));
+            const gap = 35 + 115 * p * p;
+            spin.animate(
+              [
+                { transform: `translateY(${direction * 0.22}em)`, opacity: 0.35 },
+                { transform: 'none', opacity: 1 },
+              ],
+              { duration: Math.min(110, gap), easing: 'ease-out' },
+            );
+            direction = -direction;
+            next = t + gap;
+          }
+        }
+
+        if (t < Math.max(landAt, ...settle)) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+  }
+
+  function land(dd: HTMLElement, spin: HTMLElement) {
+    spin.remove();
+    dd.classList.add('is-landed');
+    const sign = dd.querySelector('svg');
+    sign?.animate([{ transform: 'scale(0.9)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], {
+      duration: 420,
+      easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+    });
+    dd.querySelector('.infinity-line')?.animate(
+      [
+        { strokeDasharray: '100 100', strokeDashoffset: '100' },
+        { strokeDasharray: '100 100', strokeDashoffset: '0' },
+      ],
+      { duration: 750, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+    );
+    dd.querySelector('.infinity-shade')?.animate([{ opacity: 0 }, { opacity: 0.55 }], {
+      duration: 600,
+      delay: 750,
+      fill: 'backwards',
+    });
   }
 </script>
 
@@ -76,9 +150,32 @@ const infinity = `M ${loop.join(' L ')} Z`;
       stroke-dashoffset: -100;
     }
   }
+  .readout :global(.spin) {
+    display: inline-block;
+  }
+
+  /* With JavaScript on, the values stay hidden until the script starts moving them, so the
+     final numbers don't flash first. If the script never runs, they appear after 4 s. */
+  :global(.js) .readout:not(.is-live) dd {
+    visibility: hidden;
+    animation: readout-show 0s 4s forwards;
+  }
+  :global(.js) .readout.is-live [data-infinity]:not(.is-landed) .infinity {
+    display: none;
+  }
+  @keyframes readout-show {
+    to {
+      visibility: visible;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .infinity-shade {
       display: none;
+    }
+    :global(.js) .readout:not(.is-live) dd {
+      visibility: visible;
+      animation: none;
     }
   }
 </style>
