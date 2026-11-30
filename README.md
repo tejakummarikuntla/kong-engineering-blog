@@ -56,6 +56,7 @@ This creates `src/content/posts/<slug>/index.md` as a draft. The folder name bec
 | `editorNote` | no | Shown above the post |
 | `origin.url` | no | For a moved post, where it first appeared |
 | `draft` | no | `true` keeps the post out of builds |
+| `featured` | no | `true` pins the post to the top of the home page. Keep two or three pinned; the home page shows at most three. |
 | `toc` | no | `false` hides the table of contents |
 
 Code blocks use [Expressive Code](https://expressive-code.com). Add a file name with ` ```lua title="kong/init.lua" `, line numbers with ` ```lua showLineNumbers `, and a diff with ` ```diff lang="lua" `.
@@ -87,10 +88,11 @@ Then edit by hand:
 
 - **Posts:** four posts moved from konghq.com/blog. They include the KIC 3.4.0 incident write-up by Saju Pillai, Wanny Morellato, Andrew Jessup and Charly Molter.
 - **Pages:**
-  - a home page grouped by year, with a topic filter and post counts;
+  - a home page with up to three featured posts, then the latest posts by year, eight to a page (`/page/2/` and on);
   - post pages with a table of contents and a copy menu;
   - topic pages, author pages and an About page with the charter.
-- **Topics:** every post files under one to four topics from `src/data/topics.json`. Each topic has a page, and the home page filters by topic in place (`/?topic=luajit`).
+- **Topics:** every post files under one to four topics from `src/data/topics.json`. Each topic has a page. Beside the post list, a sidebar finds topics by name and filters by several at once (`/?topics=luajit,arm64`), across every page of posts, using `/posts.json`.
+- **Search:** the search button in the header, or Cmd+K, Ctrl+K or `/`, searches the full text of every post, code included, and links to the matching section. It runs on [Pagefind](https://pagefind.app): `npm run build` indexes the built posts into `dist/pagefind/`, and the browser fetches only the parts of the index a query needs. There's no search server or service to run. The dev server has no index, so its search matches titles and summaries only; use `npm run build && npm run preview` for full-text search.
 - **Themes:** light and dark. Readers can follow their system setting or pick one, and the site remembers the choice.
 - **For agents:** every page has a Markdown version with its metadata up front, at the same address with `.md` instead of the trailing slash (`/index.md` for the home page). A request with `Accept: text/markdown` gets it from the page's own address, through `netlify/edge-functions/markdown-for-agents.js`. `/llms.txt` lists every post and topic, and `/rss.xml` carries every post in full.
 - **Human and Agent views:** a header toggle swaps any page for its Markdown version, with line numbers and Copy and Raw buttons. `?mode=agent` opens one page that way.
@@ -156,6 +158,8 @@ src/data/topics.json                the topics a post can file under
 src/pages/                          home, [slug], authors, topics, about, rss.xml, llms.txt, og images,
                                     and a .md route beside each page
 src/components/HeroArt.astro        the home page drawing
+src/components/PostIndex.astro      the post list with the topic sidebar and pagination
+src/components/Search.astro         the search button and dialog (Pagefind)
 src/components/AgentView.astro      the Agent view
 src/styles/global.css               design tokens and styles
 scripts/import-konghq.mjs           moves a post from konghq.com

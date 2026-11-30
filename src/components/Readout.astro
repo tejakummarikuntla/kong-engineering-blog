@@ -1,10 +1,13 @@
 ---
-// The numbers under the home page headline. They count up once on load.
+// The numbers under the home page headline. They count up once on load. A value that isn't
+// a number, such as "∞", is shown as written.
 interface Props {
-  stats: { value: number; label: string }[];
+  stats: { value: number | string; label: string }[];
 }
 
 const { stats } = Astro.props;
+// 04, 16, 379, 1,284
+const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
 ---
 
 <dl class="readout">
@@ -12,7 +15,7 @@ const { stats } = Astro.props;
     stats.map(({ value, label }) => (
       <div>
         <dt>{label}</dt>
-        <dd data-count={value}>{String(value).padStart(2, '0')}</dd>
+        {typeof value === 'number' ? <dd data-count={value}>{format(value)}</dd> : <dd>{value}</dd>}
       </div>
     ))
   }
@@ -20,13 +23,14 @@ const { stats } = Astro.props;
 
 <script>
   const numbers = [...document.querySelectorAll<HTMLElement>('.readout [data-count]')];
+  const format = (n: number) => (n < 10 ? String(n).padStart(2, '0') : n.toLocaleString('en-US'));
   if (numbers.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const targets = numbers.map((el) => Number(el.dataset.count));
     const start = performance.now();
     const tick = (now: number) => {
       const t = Math.min(1, (now - start) / 1100);
       const eased = 1 - Math.pow(1 - t, 3);
-      numbers.forEach((el, i) => (el.textContent = String(Math.round(targets[i] * eased)).padStart(2, '0')));
+      numbers.forEach((el, i) => (el.textContent = format(Math.round(targets[i] * eased))));
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

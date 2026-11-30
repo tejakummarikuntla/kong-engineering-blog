@@ -4,6 +4,7 @@ description: "Kong Gateway's CI failed about once in 100 runs on ARM64. Recordin
 date: 2023-10-04
 authors: [zhongwei-yao]
 tags: [debugging, luajit, arm64, ci]
+featured: true
 origin:
   url: https://konghq.com/blog/engineering/troubleshooting-an-intermittent-failure-on-arm64
 ---

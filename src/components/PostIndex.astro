@@ -1,0 +1,183 @@
+---
+// The post list with the topic sidebar, used by the home page and /page/<n>/. The page's own
+// posts are static HTML with pagination. Ticking topics swaps in every matching post across
+// all pages, read from /posts.json, and keeps the choice in the address (?topics=a,b).
+import Pagination from './Pagination.astro';
+import PostList from './PostList.astro';
+import TopicSidebar from './TopicSidebar.astro';
+import type { Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+  page: number;
+  lastPage: number;
+  topics: { id: string; name: string; count: number }[];
+}
+
+const { posts, page, lastPage, topics } = Astro.props;
+---
+
+<section class="wrap index-layout" aria-label="Posts" data-index>
+  <TopicSidebar topics={topics} />
+  <div class="index-main" data-post-index>
+    <p class="filter-status" role="status" aria-live="polite" data-filter-status></p>
+    <div data-page-list>
+      <PostList posts={posts} />
+      <Pagination page={page} lastPage={lastPage} />
+    </div>
+    <div data-filtered-list hidden></div>
+  </div>
+</section>
+
+<script>
+  type Entry = {
+    url: string;
+    title: string;
+    description: string;
+    date: string;
+    topics: string[];
+    authors: { name: string; url: string }[];
+    minutes: number;
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-index]');
+  if (root) {
+    const sidebar = root.querySelector<HTMLElement>('[data-topic-sidebar]')!;
+    const checks = [...sidebar.querySelectorAll<HTMLInputElement>('[data-topic-check]')];
+    const options = [...sidebar.querySelectorAll<HTMLElement>('[data-topic-option]')];
+    const find = sidebar.querySelector<HTMLInputElement>('[data-topic-find]')!;
+    const none = sidebar.querySelector<HTMLElement>('[data-topic-none]')!;
+    const clearButton = sidebar.querySelector<HTMLElement>('[data-topics-clear]')!;
+    const toggle = sidebar.querySelector<HTMLButtonElement>('[data-sidebar-toggle]')!;
+    const countBadge = sidebar.querySelector<HTMLElement>('[data-selected-count]')!;
+    const pageList = root.querySelector<HTMLElement>('[data-page-list]')!;
+    const filtered = root.querySelector<HTMLElement>('[data-filtered-list]')!;
+    const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const escape = (s: string) =>
+      s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+    type Catalog = { posts: Entry[]; topics: { id: string; name: string }[] };
+    let catalog: Promise<Catalog> | null = null;
+    const load = () => (catalog ??= fetch('/posts.json').then((res) => res.json() as Promise<Catalog>));
+
+    const selected = () => checks.filter((check) => check.checked).map((check) => check.value);
+
+    // The same markup as PostList.astro, for posts that aren't on this page.
+    function item(post: Entry, picked: string[], names: Map<string, string>) {
+      const authors = post.authors
+        .map((a, i) => `${i ? (i === post.authors.length - 1 ? ' and ' : ', ') : ''}<a href="${escape(a.url)}">${escape(a.name)}</a>`)
+        .join('');
+      const chips = post.topics
+        .map(
+          (t) =>
+            `<li><a class="topic-chip${picked.includes(t) ? ' is-match' : ''}" href="/topics/${escape(t)}/" data-topic="${escape(t)}" title="${escape(names.get(t) ?? t)}"><span aria-hidden="true">#</span>${escape(t)}</a></li>`,
+        )
+        .join('');
+      return (
+        `<li class="post-item" data-topics="${escape(post.topics.join(' '))}">` +
+        `<time datetime="${post.date}">${post.date}</time><div>` +
+        `<h3><a href="${escape(post.url)}">${escape(post.title)}</a></h3>` +
+        `<p class="dek">${escape(post.description)}</p>` +
+        `<div class="meta-row"><p class="meta">${authors}<span class="dot">${post.minutes} min read</span></p>` +
+        `<ul class="topic-chips" aria-label="Topics">${chips}</ul></div></div></li>`
+      );
+    }
+
+    function render(posts: Entry[], picked: string[], names: Map<string, string>) {
+      const years = new Map<string, Entry[]>();
+      for (const post of posts) years.set(post.date.slice(0, 4), [...(years.get(post.date.slice(0, 4)) ?? []), post]);
+      return [...years]
+        .map(
+          ([year, group]) =>
+            `<section class="year-group" aria-label="${year}"><h2 class="year tick">${year}</h2>` +
+            `<ol class="post-list">${group.map((post) => item(post, picked, names)).join('')}</ol></section>`,
+        )
+        .join('');
+    }
+
+    async function apply(updateUrl = true) {
+      const picked = selected();
+      clearButton.hidden = picked.length === 0;
+      countBadge.textContent = picked.length ? String(picked.length) : '';
+      for (const chip of pageList.querySelectorAll<HTMLElement>('[data-topic]')) {
+        chip.classList.toggle('is-match', picked.includes(chip.dataset.topic!));
+      }
+
+      if (picked.length === 0) {
+        filtered.hidden = true;
+        filtered.innerHTML = '';
+        pageList.hidden = false;
+        status.innerHTML = '';
+      } else {
+        const { posts, topics } = await load();
+        if (selected().join() !== picked.join()) return; // the choice changed while loading
+        const names = new Map(topics.map((t) => [t.id, t.name]));
+        const matches = posts.filter((post) => post.topics.some((t) => picked.includes(t)));
+        filtered.innerHTML = render(matches, picked, names);
+        filtered.hidden = false;
+        pageList.hidden = true;
+        status.innerHTML =
+          `<span class="mono">${pad(matches.length)}</span> ${matches.length === 1 ? 'post' : 'posts'} in ` +
+          picked.map((t) => `<strong>#${escape(t)}</strong>`).join(' or ') +
+          ' <button type="button" class="status-clear" data-topics-clear>Clear</button>';
+      }
+
+      if (updateUrl) {
+        const url = new URL(location.href);
+        url.searchParams.delete('topic');
+        if (picked.length) url.searchParams.set('topics', picked.join(','));
+        else url.searchParams.delete('topics');
+        history.replaceState(null, '', url.toString().replace(/%2C/g, ','));
+      }
+    }
+
+    for (const check of checks) check.addEventListener('change', () => apply());
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('[data-topics-clear]')) {
+        for (const check of checks) check.checked = false;
+        apply();
+        return;
+      }
+      // A topic on a post adds that topic to the filter, instead of opening its page.
+      const chip = target.closest<HTMLElement>('[data-page-list] [data-topic], [data-filtered-list] [data-topic]');
+      const mouse = event as MouseEvent;
+      if (!chip || mouse.metaKey || mouse.ctrlKey || mouse.shiftKey || mouse.altKey) return;
+      event.preventDefault();
+      const check = checks.find((c) => c.value === chip.dataset.topic);
+      if (check && !check.checked) {
+        check.checked = true;
+        apply();
+      }
+      root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    find.addEventListener('input', () => {
+      const q = find.value.trim().toLowerCase().replace(/^#/, '');
+      let shown = 0;
+      for (const option of options) {
+        const match = !q || option.dataset.topicOption!.includes(q) || option.dataset.name!.includes(q);
+        option.hidden = !match;
+        if (match) shown++;
+      }
+      none.hidden = shown > 0;
+    });
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      sidebar.classList.toggle('is-open', open);
+    });
+
+    // ?topics=a,b from a shared link, a topic in the search dialog, or the older ?topic=a.
+    const params = new URLSearchParams(location.search);
+    const wanted = (params.get('topics') ?? params.get('topic') ?? '').split(',').filter(Boolean);
+    if (wanted.length) {
+      for (const check of checks) check.checked = wanted.includes(check.value);
+      apply(params.has('topic'));
+    }
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import KongLogo from '../assets/kong-logo.svg';
 import ModeToggle from './ModeToggle.astro';
+import Search from './Search.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE } from '../site';
 
@@ -29,6 +30,7 @@ const current = (href: string) => Astro.url.pathname.startsWith(href);
       }
     </nav>
     <div class="site-tools">
+      <Search />
       <ModeToggle />
       <ThemeToggle />
     </div>

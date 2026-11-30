@@ -16,8 +16,8 @@ Use the `kong-engineering-post` skill in `.claude/skills/kong-engineering-post/`
 | --- | --- |
 | `npm run dev` | Local server at http://localhost:4321. Drafts are shown. |
 | `npm run check` | Type and content-schema checks. |
-| `npm run build` | Production build into `dist/`. Netlify runs `check`, then `build`. |
-| `npm run preview` | Serves `dist/`. Use it to test the Content-Security-Policy, which dev mode doesn't apply. |
+| `npm run build` | Production build into `dist/`, then Pagefind indexes the posts for search into `dist/pagefind/`. Netlify runs `check`, then `build`. |
+| `npm run preview` | Serves `dist/`. Use it to test the Content-Security-Policy and full-text search, which dev mode doesn't have. |
 | `npm run new -- "Title" --author <id> --tags <topic>` | Starts an empty draft. |
 | `npm run import:md -- <file or Google Doc link>` | Creates a post from a Markdown draft and saves its images beside it. |
 | `npm run import:konghq -- <url>` | Moves a post from konghq.com/blog. |
@@ -36,6 +36,8 @@ src/pages/                          home, [slug], authors, topics, about, rss.xm
                                     and a .md route beside each page
 src/components/HeroArt.astro        the home page drawing
 src/components/AgentView.astro      the Agent view: the page's Markdown, shown when the header toggle is on Agent
+src/components/Search.astro         search dialog (Cmd+K) on Pagefind; posts mark what's indexed with data-pagefind-body
+src/components/PostIndex.astro      home and /page/<n>/ post list, topic sidebar (multi-select, filters via /posts.json)
 src/styles/global.css               design tokens and styles
 astro.config.mjs                    Markdown pipeline, code blocks, Content-Security-Policy
 scripts/                            importers, post checker, new-post, portable build
@@ -45,9 +47,10 @@ netlify/edge-functions/             serves the .md version to requests with Acce
 
 ## Rules
 
-- **No third-party scripts, trackers, embeds or fonts.** The Content-Security-Policy in `astro.config.mjs` blocks them on purpose. Don't loosen it to make something work; ask first.
+- **No third-party scripts, trackers, embeds or fonts.** The Content-Security-Policy in `astro.config.mjs` blocks them on purpose. Don't loosen it to make something work; ask first. Its one allowance, `'wasm-unsafe-eval'`, is there because Pagefind's search runs as WebAssembly from `/pagefind/`.
 - **Prototype mode.** Keep `PUBLIC_PROTOTYPE=true` and the `X-Robots-Tag` header in `netlify.toml` until launch is approved. They keep every page and file out of search results.
 - **Topics.** A post's `tags` are one to four ids from `src/data/topics.json`; the schema rejects anything else. Add a topic only when no existing one fits.
+- **Featured posts.** `featured: true` pins a post to the top of the home page. Keep it to two or three; the page shows at most three, newest first.
 - **Every page has a Markdown version.** A new page gets a `.md` route beside it (see `src/lib/markdown.ts`) and passes `markdownUrl` to `Base`, which feeds the Agent view and the `Accept: text/markdown` edge function.
 - **Markdown pipeline.** Astro 7 renders Markdown with Sätteri. Markdown plugins go in `markdown.processor`, not the deprecated `rehypePlugins`.
 - **Author files.** These hold professional information only: never email addresses or personal details. Bios need the author's confirmation, and someone who has left Kong gets `former: true`.

@@ -1,14 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import FeaturedPosts from '../components/FeaturedPosts.astro';
 import HeroArt from '../components/HeroArt.astro';
-import PostList from '../components/PostList.astro';
+import PostIndex from '../components/PostIndex.astro';
 import Readout from '../components/Readout.astro';
-import TopicFilter from '../components/TopicFilter.astro';
-import { getPosts, topicCounts } from '../lib/content';
+import { codeLines, featuredPosts, getPosts, pageCount, pagePosts, topicCounts } from '../lib/content';
 
 const posts = await getPosts();
 const topics = topicCounts(posts);
 const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author) => author.id))).size;
+const linesOfCode = posts.reduce((sum, post) => sum + codeLines(post.body), 0);
 ---
 
 <Base markdownUrl="/index.md">
@@ -21,9 +22,9 @@ const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author)
       </p>
       <Readout
         stats={[
-          { value: posts.length, label: posts.length === 1 ? 'post' : 'posts' },
           { value: engineers, label: 'engineers' },
-          { value: topics.length, label: 'topics' },
+          { value: posts.length, label: posts.length === 1 ? 'deep dive' : 'deep dives' },
+          { value: linesOfCode, label: 'lines of code' },
         ]}
       />
       <ul class="links">
@@ -37,10 +38,6 @@ const engineers = new Set(posts.flatMap((post) => post.data.authors.map((author)
     </div>
   </section>
 
-  <section class="wrap index" aria-label="Posts">
-    <TopicFilter topics={topics} total={posts.length} />
-    <div data-post-index>
-      <PostList posts={posts} />
-    </div>
-  </section>
+  <FeaturedPosts posts={featuredPosts(posts)} />
+  <PostIndex posts={pagePosts(posts, 1)} page={1} lastPage={pageCount(posts)} topics={topics} />
 </Base>

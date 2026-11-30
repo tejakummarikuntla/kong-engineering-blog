@@ -4,6 +4,7 @@ description: "An Opus orchestrator with fixer and verifier subagents fixed 12 of
 date: 2026-06-10
 authors: [datong-sun]
 tags: [ai, ci]
+featured: true
 origin:
   url: https://konghq.com/blog/engineering/how-we-used-agentic-ai-to-fix-kong-gateways-flakiest-tests
 ---

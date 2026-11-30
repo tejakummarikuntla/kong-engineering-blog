@@ -10,6 +10,25 @@ export async function getPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/** Posts per page of the home page list; /page/2/ and on hold the rest. */
+export const PAGE_SIZE = 8;
+
+export function pageCount(posts: Post[]): number {
+  return Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+}
+
+/** The posts on a page of the list, counting from 1. */
+export function pagePosts(posts: Post[], page: number): Post[] {
+  return posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+}
+
+export const pageUrl = (page: number) => (page === 1 ? '/' : `/page/${page}/`);
+
+/** Posts pinned to the home page, newest first, at most three. */
+export function featuredPosts(posts: Post[]): Post[] {
+  return posts.filter((post) => post.data.featured).slice(0, 3);
+}
+
 export async function getPostAuthors(post: Post): Promise<Author[]> {
   return getEntries(post.data.authors);
 }
@@ -27,6 +46,16 @@ export function readingMinutes(markdown = ''): number {
   const prose = markdown.replace(/```[\s\S]*?```/g, ' ');
   const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words(prose) / 230 + words(code) / 920));
+}
+
+/** Non-blank lines inside fenced code blocks, leaving out plain-text output and logs. */
+export function codeLines(markdown = ''): number {
+  let count = 0;
+  for (const [, lang = '', body] of markdown.matchAll(/^[ \t]*(?:```|~~~)[ \t]*([\w+-]*)[^\n]*\n([\s\S]*?)^[ \t]*(?:```|~~~)[ \t]*$/gm)) {
+    if (['text', 'txt', 'plaintext', 'log', 'output', 'console'].includes(lang.toLowerCase())) continue;
+    count += body.split('\n').filter((line) => line.trim()).length;
+  }
+  return count;
 }
 
 /** 2025-01-14 */

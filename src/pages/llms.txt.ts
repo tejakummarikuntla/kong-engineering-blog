@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     `- [About ${SITE.name}](${url('/about.md')}): who writes here and the ground rules`,
     `- [Authors](${url('/authors.md')}): the engineers who write here`,
+    `- [Post index](${url('/posts.json')}): every post's title, date, summary, topics and authors as JSON`,
     `- [RSS feed](${url('/rss.xml')}): every post in full`,
     '',
   ].join('\n');

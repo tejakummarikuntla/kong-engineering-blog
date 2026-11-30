@@ -101,6 +101,8 @@ export default defineConfig({
   // The charter says no third-party scripts. The browser enforces it: scripts must be
   // our own files or carry a hash Astro computed at build time. Only inline style
   // attributes are allowed, because syntax highlighting colours tokens with them.
+  // 'wasm-unsafe-eval' lets the search (Pagefind) compile its own WebAssembly from
+  // /pagefind/; it doesn't allow eval() or scripts from anywhere else.
   security: {
     csp: {
       directives: [
@@ -114,6 +116,7 @@ export default defineConfig({
       ],
       // Astro hashes the scripts it bundles. The one hand-written inline script is hashed here.
       scriptDirective: {
+        resources: ["'self'", "'wasm-unsafe-eval'"],
         hashes: [`sha256-${createHash('sha256').update(THEME_INIT).digest('base64')}`],
       },
       styleDirective: {

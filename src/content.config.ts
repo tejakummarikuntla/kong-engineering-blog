@@ -24,6 +24,8 @@ const posts = defineCollection({
       authors: z.array(reference('authors')).min(1),
       tags: z.array(z.enum(TOPIC_IDS)).max(4, 'Use four topics at most').default([]),
       draft: z.boolean().default(false),
+      // Pinned to the top of the home page. Keep it to two or three posts.
+      featured: z.boolean().default(false),
       toc: z.boolean().default(true),
       // Shown above the post, for example to explain what changed when a post was moved here.
       editorNote: z.string().optional(),

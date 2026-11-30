@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getPosts, topicCounts } from '../lib/content';
+import { codeLines, getPosts, topicCounts } from '../lib/content';
 import { frontmatter, markdownResponse, postList } from '../lib/markdown';
 import { SITE } from '../site';
 
@@ -15,8 +15,9 @@ export const GET: APIRoute = async ({ site }) => {
         title: SITE.name,
         description: SITE.description,
         url: url('/'),
-        posts: posts.length,
         engineers,
+        posts: posts.length,
+        lines_of_code: posts.reduce((sum, post) => sum + codeLines(post.body), 0),
         topics: topics.length,
       }),
       '',
@@ -37,7 +38,7 @@ export const GET: APIRoute = async ({ site }) => {
       '## For agents',
       '',
       '- Every page has a Markdown version: replace the trailing slash in its address with `.md`, or request the page with `Accept: text/markdown`.',
-      `- Index of every post: ${url('/llms.txt')}`,
+      `- Index of every post: ${url('/llms.txt')}, or as JSON with topics and authors: ${url('/posts.json')}`,
       `- Every post in full: ${url('/rss.xml')}`,
     ].join('\n'),
   );
