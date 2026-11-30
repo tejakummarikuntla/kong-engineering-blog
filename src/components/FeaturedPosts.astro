@@ -38,8 +38,10 @@ const cards = await Promise.all(
               <span data-dek-label>more</span>
             </button>
             <div class="featured-foot">
-              <p class="featured-by">{joinNames(authors.map((author) => author.data.name))}</p>
-              <TopicChips ids={post.data.tags} />
+              <p class="featured-by" title={joinNames(authors.map((author) => author.data.name))}>
+                {joinNames(authors.map((author) => author.data.name))}
+              </p>
+              <TopicChips ids={post.data.tags} max={2} />
             </div>
           </li>
         ))}

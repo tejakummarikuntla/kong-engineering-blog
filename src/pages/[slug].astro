@@ -42,6 +42,7 @@ const jsonLd = {
   dateModified: (post.data.updated ?? post.data.date).toISOString(),
   url: url.href,
   mainEntityOfPage: url.href,
+  ...(post.data.origin && { isBasedOn: post.data.origin.url }),
   image: new URL(`/og/${post.id}.png`, Astro.site).href,
   keywords: post.data.tags.map((id) => topicById(id).name).join(', '),
   author: authors.map((a) => ({
@@ -63,6 +64,7 @@ const jsonLd = {
   modified={post.data.updated}
   authorNames={authors.map((a) => a.data.name)}
   markdownUrl={markdownUrl}
+  canonicalUrl={post.data.origin?.url}
   jsonLd={jsonLd}
 >
   <article class="wrap post-layout">
@@ -109,6 +111,18 @@ const jsonLd = {
             <dt class="label">Reading time</dt>
             <dd>{minutes} min</dd>
           </div>
+          {
+            post.data.origin && (
+              <div>
+                <dt class="label">Originally published</dt>
+                <dd>
+                  <a href={post.data.origin.url} rel="noopener">
+                    {new URL(post.data.origin.url).hostname.replace(/^www\./, '')} <span aria-hidden="true">↗</span>
+                  </a>
+                </dd>
+              </div>
+            )
+          }
         </dl>
       </header>
 

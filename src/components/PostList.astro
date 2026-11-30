@@ -50,7 +50,7 @@ const groups = byYear
                   ))}
                   <span class="dot">{minutes} min read</span>
                 </p>
-                <TopicChips ids={post.data.tags} current={currentTopic} />
+                <TopicChips ids={post.data.tags} current={currentTopic} max={3} />
               </div>
             </div>
           </li>

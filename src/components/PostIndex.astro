@@ -69,12 +69,18 @@ const { posts, page, lastPage, topics } = Astro.props;
       const authors = post.authors
         .map((a, i) => `${i ? (i === post.authors.length - 1 ? ' and ' : ', ') : ''}<a href="${escape(a.url)}">${escape(a.name)}</a>`)
         .join('');
-      const chips = post.topics
-        .map(
-          (t) =>
-            `<li><a class="topic-chip${picked.includes(t) ? ' is-match' : ''}" href="/topics/${escape(t)}/" data-topic="${escape(t)}" title="${escape(names.get(t) ?? t)}"><span aria-hidden="true">#</span>${escape(t)}</a></li>`,
-        )
-        .join('');
+      const topics = [...post.topics.filter((t) => picked.includes(t)), ...post.topics.filter((t) => !picked.includes(t))];
+      const extra = Math.max(0, topics.length - 3);
+      const chips =
+        topics
+          .map(
+            (t, i) =>
+              `<li${i >= 3 ? ' hidden data-chip-extra' : ''}><a class="topic-chip${picked.includes(t) ? ' is-match' : ''}" href="/topics/${escape(t)}/" data-topic="${escape(t)}" title="${escape(names.get(t) ?? t)}"><span aria-hidden="true">#</span>${escape(t)}</a></li>`,
+          )
+          .join('') +
+        (extra
+          ? `<li><button type="button" class="chip-more" aria-expanded="false" aria-label="Show ${extra} more ${extra === 1 ? 'topic' : 'topics'}" data-chips-more>+${extra}</button></li>`
+          : '');
       const dek = `filtered-dek-${post.url.replace(/\//g, '')}`;
       return (
         `<li class="post-item" data-topics="${escape(post.topics.join(' '))}">` +
@@ -84,7 +90,7 @@ const { posts, page, lastPage, topics } = Astro.props;
         `<button type="button" class="dek-toggle" aria-expanded="false" aria-controls="${escape(dek)}" data-dek-toggle hidden>` +
         '<span class="dek-sign" aria-hidden="true" data-dek-sign>+</span><span data-dek-label>more</span></button>' +
         `<div class="meta-row"><p class="meta">${authors}<span class="dot">${post.minutes} min read</span></p>` +
-        `<ul class="topic-chips" aria-label="Topics">${chips}</ul></div></div></li>`
+        `<ul class="topic-chips" aria-label="Topics" data-chips>${chips}</ul></div></div></li>`
       );
     }
 

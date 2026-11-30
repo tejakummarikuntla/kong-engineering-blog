@@ -21,6 +21,8 @@ interface Props {
   authorNames?: string[];
   /** The page as Markdown, advertised with rel="alternate". */
   markdownUrl?: string;
+  /** Where the page first appeared, when that copy is the original (rel="canonical"). */
+  canonicalUrl?: string;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -33,11 +35,13 @@ const {
   modified,
   authorNames = [],
   markdownUrl,
+  canonicalUrl,
   jsonLd,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const url = new URL(Astro.url.pathname, Astro.site);
+const canonical = canonicalUrl ? new URL(canonicalUrl) : url;
 const imageUrl = new URL(image, Astro.site);
 // "<" is escaped so a title can never close the script element early.
 const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
@@ -68,7 +72,7 @@ const jsonLdText = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title ?? SITE.name} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:url" content={url} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

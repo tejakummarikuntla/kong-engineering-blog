@@ -37,6 +37,7 @@ export const GET: APIRoute = async ({ props, site }) => {
     `topics: [${post.data.tags.join(', ')}]`,
     `reading_time: ${readingMinutes(post.body)} min`,
     `url: ${new URL(`/${post.id}/`, site)}`,
+    ...(post.data.origin ? [`originally_published: ${post.data.origin.url}`] : []),
     '---',
   ].join('\n');
 

@@ -84,6 +84,8 @@ Then edit by hand:
 - Confirm the date and byline. Some older posts carry the date they were re-imported into the CMS.
 - Add an `editorNote` if you removed or fixed anything.
 
+A moved post keeps `origin.url`. The post shows "Originally published" with a link to that address, and its `rel="canonical"` points there, so search engines treat the konghq.com copy as the original. If konghq.com later redirects these posts here, drop the canonical override in `src/pages/[slug].astro`, or each page would point at an address that sends readers back.
+
 ## What the prototype includes
 
 - **Posts:** four posts moved from konghq.com/blog. They include the KIC 3.4.0 incident write-up by Saju Pillai, Wanny Morellato, Andrew Jessup and Charly Molter.
