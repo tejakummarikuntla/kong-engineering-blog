@@ -1,8 +1,9 @@
 ---
 // The numbers under the home page headline. On load they all start moving at once and settle
 // one after another, left to right: the counts climb to their values, and the last slot spins
-// through ever larger numbers, as if counting lessons it can't finish, then lands on an
-// infinity sign that draws itself in. "infinity" as a value draws that sign.
+// through random three-digit numbers, rolling up and down as if counting lessons it can't
+// finish, then lands on an infinity sign that draws itself in. "infinity" as a value draws
+// that sign. The slot has a fixed width, so nothing around it moves while it spins or lands.
 interface Props {
   stats: { value: number | 'infinity'; label: string }[];
 }
@@ -84,14 +85,14 @@ const infinity = `M ${loop.join(' L ')} Z`;
             land(infinity, spin);
             spin = null;
           } else if (t >= next) {
-            // One digit at first, six by the end; the changes slow down before it lands.
+            // A new three-digit number rolls in from above or below; the changes slow down
+            // before it lands.
             const p = t / landAt;
-            const digits = 1 + Math.floor(5.99 * p ** 0.75);
-            spin.textContent = String(Math.floor(10 ** (digits - 1) * (1 + Math.random() * 9)));
-            const gap = 35 + 115 * p * p;
+            spin.textContent = String(100 + Math.floor(Math.random() * 900));
+            const gap = 40 + 110 * p * p;
             spin.animate(
               [
-                { transform: `translateY(${direction * 0.22}em)`, opacity: 0.35 },
+                { transform: `translateY(${direction * 0.3}em)`, opacity: 0.3 },
                 { transform: 'none', opacity: 1 },
               ],
               { duration: Math.min(110, gap), easing: 'ease-out' },
@@ -193,6 +194,11 @@ const infinity = `M ${loop.join(' L ')} Z`;
     to {
       stroke-dashoffset: -107;
     }
+  }
+  /* Three digits wide whether it shows a number or the sign, so the label stays put. */
+  [data-infinity] {
+    width: 3ch;
+    text-align: center;
   }
   .readout :global(.spin) {
     display: inline-block;
