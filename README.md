@@ -122,10 +122,11 @@ The home page has a line drawing, `src/components/HeroArt.astro`:
 
 - the Kong emblem in outline;
 - a gear train turning behind it;
-- a spanner rocking on a nut;
 - requests that go into the gateway hollow and come out lime.
 
 The gears mesh for real: each gear's phase and speed come from the tooth counts. The drawing is built from the logo's own path data, draws itself in once, then moves slowly. It holds still for readers who prefer reduced motion, and it's hidden on narrow screens.
+
+The drawing has no text: no labels, dimensions or title block. It's cropped to what it covers, so the hero ends where the text does.
 
 The design is for reading code:
 
